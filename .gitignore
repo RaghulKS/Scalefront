@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+runs/
+runs_tmp/
+checkpoints/
+data/
+*.bin
+*.distcp
+.metadata
+# local-only execution state and private interview-prep material
+.scalefront-state.md
+study/
+benchmarks/results/**/checkpoints/
+benchmarks/results/**/traces/
