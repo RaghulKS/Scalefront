@@ -39,6 +39,8 @@ MODEL_PRESETS: dict[str, dict[str, Any]] = {
     "small": dict(vocab_size=50304, seq_len=512, d_model=512, n_layers=8, n_heads=8),  # 77.2M
     "medium": dict(vocab_size=50304, seq_len=1024, d_model=1024, n_layers=16, n_heads=16),  # 305.4M
     "large": dict(vocab_size=50304, seq_len=1024, d_model=2048, n_layers=24, n_heads=16),  # 1.42B
+    # 2.78B: 16 B/param of fp32 weights+grads+Adam = 44.5 GB > one 40 GB A100 under DDP; fits sharded by FSDP.
+    "xl": dict(vocab_size=50304, seq_len=1024, d_model=2560, n_layers=32, n_heads=20),
 }
 
 
@@ -115,6 +117,10 @@ class TrainConfig:
     log_interval: int = 10
     warmup_log_intervals: int = 1  # first N log intervals excluded from throughput summary
     timing: Literal["basic", "breakdown"] = "basic"
+    profile: bool = False  # torch.profiler trace + comm/compute overlap analysis (perturbs timing)
+    profile_wait: int = 5
+    profile_warmup: int = 2
+    profile_active: int = 4
 
     # fault injection (tests / recovery experiments)
     fail_at_step: int = 0
@@ -180,14 +186,14 @@ def load_config(path: str | Path | None = None, overrides: list[str] | None = No
     raw: dict[str, Any] = {}
     if path is not None:
         raw = yaml.safe_load(Path(path).read_text()) or {}
+    if isinstance(raw.get("model"), str):
+        raw["model"] = {"preset": raw["model"]}
     for ov in overrides or []:
         if "=" not in ov:
             raise ConfigError(f"override must be key=value, got {ov!r}")
         k, v = ov.split("=", 1)
         _set_dotted(raw, k.strip(), yaml.safe_load(v))
-    model_raw = raw.get("model", {})
-    if isinstance(model_raw, str):
-        model_raw = {"preset": model_raw}
+    model_raw = dict(raw.get("model", {}))
     if "preset" in model_raw:
         preset = model_raw.pop("preset")
         if preset not in MODEL_PRESETS:

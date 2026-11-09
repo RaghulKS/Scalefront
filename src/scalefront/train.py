@@ -38,6 +38,7 @@ from scalefront.metrics import (
     summarize,
 )
 from scalefront.model import Transformer, count_parameters, flops_per_token
+from scalefront.profiling import make_profiler
 
 
 class InjectedFailure(RuntimeError):
@@ -326,10 +327,19 @@ class Trainer:
         if dev.type == "cuda":
             torch.cuda.reset_peak_memory_stats(dev)
 
+        prof = (
+            make_profiler(self.run_dir, env.rank, cfg.profile_wait, cfg.profile_warmup, cfg.profile_active)
+            if cfg.profile
+            else None
+        )
+        if prof:
+            prof.start()
         while self.step < cfg.max_steps:
             self.maybe_fail()
             loss, gnorm = self.train_step(timer)
             self.step += 1
+            if prof:
+                prof.step()
             self.tokens_seen += self.batch["global_batch_tokens"]
             loss_acc += loss
             steps_in_interval += 1
@@ -430,6 +440,8 @@ class Trainer:
             elif paused:
                 t_interval += time.perf_counter() - p0
 
+        if prof:
+            prof.stop()
         if cfg.checkpoint.dir and cfg.checkpoint.save_final:
             self.save()
         return self._summarize(intervals, last_val, meta, flops_tok, peak)
