@@ -19,3 +19,4 @@ data/
 study/
 benchmarks/results/**/checkpoints/
 benchmarks/results/**/traces/
+.scalefront/
