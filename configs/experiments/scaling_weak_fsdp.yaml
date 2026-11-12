@@ -1,0 +1,12 @@
+# Experiment E (weak scaling, FSDP): FIXED per-GPU work (8 seqs x 1024 per GPU per step); global batch grows
+# with GPU count. Throughput gains here are NOT a fixed-workload speedup.
+name: scaling_weak_fsdp
+base: configs/training/bench_medium.yaml
+repeats: 3
+scaling: weak
+set: [strategy=fsdp, micro_batch_size=8, grad_accum_steps=1]
+variants:
+  - {name: fsdp_1gpu, nproc: 1}
+  - {name: fsdp_2gpu, nproc: 2}
+  - {name: fsdp_4gpu, nproc: 4}
+  - {name: fsdp_8gpu_2node, nproc: 8, nodes: 2}

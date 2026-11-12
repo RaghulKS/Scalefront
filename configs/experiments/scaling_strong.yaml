@@ -1,0 +1,12 @@
+# Experiment E (strong scaling): FIXED global batch = 32 seqs x 1024 tokens per optimizer step.
+# 1 GPU: 8 x 4 accum; 2 GPUs: 8 x 2; 4 GPUs: 8 x 1; 8 GPUs (2 nodes): 4 x 1 (multi-node job).
+name: scaling_strong
+base: configs/training/bench_medium.yaml
+repeats: 3
+scaling: strong
+set: [strategy=ddp, micro_batch_size=8]
+variants:
+  - {name: ddp_1gpu, nproc: 1, set: [grad_accum_steps=4]}
+  - {name: ddp_2gpu, nproc: 2, set: [grad_accum_steps=2]}
+  - {name: ddp_4gpu, nproc: 4, set: [grad_accum_steps=1]}
+  - {name: ddp_8gpu_2node, nproc: 8, nodes: 2, set: [micro_batch_size=4, grad_accum_steps=1]}

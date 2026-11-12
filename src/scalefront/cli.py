@@ -108,6 +108,78 @@ def cmd_train(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_profile(args: argparse.Namespace) -> int:
+    args.set = [*(args.set or []), "profile=true", "timing=breakdown"]
+    return cmd_train(args)
+
+
+def cmd_benchmark(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from scalefront.benchmark import aggregate, load_suite, run_suite
+
+    spec = args.spec or f"configs/experiments/{args.suite}.yaml"
+    if args.aggregate_only:
+        suite = load_suite(spec)
+        res = aggregate(Path(args.results) / suite["name"], suite)
+    else:
+        res = run_suite(spec, args.results, dry_run=args.dry_run, only=args.only, timeout=args.timeout)
+    for name, v in res.get("variants", {}).items():
+        tps = v.get("tokens_per_s", {}).get("median")
+        extra = f" eff={v['scaling_efficiency']:.2f}" if "scaling_efficiency" in v else ""
+        print(f"{name:>24}: ok {v['n_ok']}/{v['n_total']}  tok/s={tps and round(tps)}{extra}")
+    return 0
+
+
+def cmd_comm(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from scalefront.comm import run
+
+    run(args.sizes_mb, args.ops, args.iters, args.warmup, args.dtype, Path(args.out) if args.out else None)
+    return 0
+
+
+def cmd_prepare_data(args: argparse.Namespace) -> int:
+    from scalefront.data import prepare_dataset
+
+    print(json.dumps(prepare_dataset(args.dataset, args.out, args.max_train_tokens), indent=1))
+    return 0
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    from scalefront.report import build_report
+
+    print(f"[report] wrote {build_report(args.results, args.out)}")
+    return 0
+
+
+def cmd_slurm(args: argparse.Namespace) -> int:
+    from scalefront.slurm import JobSpec, SlurmClient, render_sbatch
+
+    client = SlurmClient(args.registry)
+    if args.action in ("submit", "render"):
+        spec = JobSpec.from_yaml(args.target)
+        if args.action == "render":
+            print(render_sbatch(spec))
+            return 0
+        res = client.submit(spec, dry_run=args.dry_run)
+        print(f"[slurm] {'rendered' if args.dry_run else 'submitted job'} {res}")
+    elif args.action == "status":
+        print(json.dumps(client.status(args.target), indent=1))
+    elif args.action == "cancel":
+        client.cancel(args.target)
+        print(f"[slurm] cancelled {args.target}")
+    elif args.action == "logs":
+        print(client.logs(args.target, args.tail))
+    elif args.action == "diagnose":
+        print(json.dumps(client.diagnose(args.target), indent=1))
+    elif args.action == "list":
+        for j in client.jobs():
+            print(f"{j['job_id']:>10}  {j['name']:<24} {j['script']}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="scalefront", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -136,6 +208,55 @@ def build_parser() -> argparse.ArgumentParser:
             help="dotted config override, e.g. -s model.n_layers=4 -s precision=bf16",
         )
         t.set_defaults(fn=cmd_train)
+
+    pr = sub.add_parser("profile", help="train with torch.profiler + per-phase CUDA-event timing")
+    pr.add_argument("--config", "-c", required=True)
+    pr.add_argument("--set", "-s", action="append", metavar="KEY=VALUE")
+    pr.set_defaults(fn=cmd_profile)
+
+    b = sub.add_parser("benchmark", help="run a benchmark suite (one-variable ablations with repeats)")
+    g = b.add_mutually_exclusive_group(required=True)
+    g.add_argument("--suite", help="name of configs/experiments/<suite>.yaml")
+    g.add_argument("--spec", help="path to a suite YAML")
+    b.add_argument("--results", default="benchmarks/results")
+    b.add_argument("--only", nargs="*", help="run only these variant names")
+    b.add_argument("--dry-run", action="store_true", help="print commands without running")
+    b.add_argument("--aggregate-only", action="store_true", help="re-aggregate existing raw results")
+    b.add_argument("--timeout", type=int, default=3600, help="per-run timeout (s)")
+    b.set_defaults(fn=cmd_benchmark)
+
+    cm = sub.add_parser("comm", help="collective bandwidth microbenchmark (run under torchrun)")
+    cm.add_argument("--sizes-mb", type=float, nargs="+", default=[1, 4, 16, 64, 256, 1024])
+    cm.add_argument(
+        "--ops",
+        nargs="+",
+        default=["all_reduce", "all_gather", "reduce_scatter"],
+        choices=["all_reduce", "all_gather", "reduce_scatter"],
+    )
+    cm.add_argument("--iters", type=int, default=20)
+    cm.add_argument("--warmup", type=int, default=5)
+    cm.add_argument("--dtype", default="bfloat16")
+    cm.add_argument("--out", help="JSON output path (rank 0)")
+    cm.set_defaults(fn=cmd_comm)
+
+    dp = sub.add_parser("prepare-data", help="download + tokenize a public dataset to uint16 .bin files")
+    dp.add_argument("--dataset", required=True, choices=["tinyshakespeare", "tinystories"])
+    dp.add_argument("--out", required=True)
+    dp.add_argument("--max-train-tokens", type=int, default=0, help="0 = all")
+    dp.set_defaults(fn=cmd_prepare_data)
+
+    r = sub.add_parser("report", help="build plots + static HTML report from raw benchmark results")
+    r.add_argument("--results", default="benchmarks/results")
+    r.add_argument("--out", default="benchmarks/reports")
+    r.set_defaults(fn=cmd_report)
+
+    sl = sub.add_parser("slurm", help="SLURM job orchestration")
+    sl.add_argument("action", choices=["submit", "render", "status", "cancel", "logs", "diagnose", "list"])
+    sl.add_argument("target", nargs="?", help="job YAML (submit/render) or job id")
+    sl.add_argument("--registry", default=".scalefront/jobs.jsonl")
+    sl.add_argument("--dry-run", action="store_true")
+    sl.add_argument("--tail", type=int, default=50)
+    sl.set_defaults(fn=cmd_slurm)
     return p
 
 

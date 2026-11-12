@@ -1,0 +1,14 @@
+# Experiment C: activation checkpointing and gradient accumulation on one GPU (BF16).
+# micro32 without AC is expected to approach/exceed 40 GB; failures are recorded as oom.
+name: memory
+base: configs/training/bench_medium.yaml
+repeats: 3
+set: [timing=basic]
+variants:
+  - {name: mb8, set: [micro_batch_size=8]}
+  - {name: mb8_ac, set: [micro_batch_size=8, activation_checkpointing=true]}
+  - {name: mb16, set: [micro_batch_size=16]}
+  - {name: mb16_ac, set: [micro_batch_size=16, activation_checkpointing=true]}
+  - {name: mb32, set: [micro_batch_size=32]}
+  - {name: mb32_ac, set: [micro_batch_size=32, activation_checkpointing=true]}
+  - {name: mb8_x4accum, set: [micro_batch_size=8, grad_accum_steps=4]}

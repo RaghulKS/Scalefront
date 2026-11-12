@@ -1,0 +1,16 @@
+# Experiment D: input pipeline. Small model (77M, seq 512) so per-step compute is short and input
+# costs are visible. Synthetic samples are generated on the CPU per index (cost comparable to decoding).
+name: datapipe
+base: configs/training/bench_medium.yaml
+repeats: 3
+set: [model.preset=small, micro_batch_size=32, data.persistent_workers=false]
+variants:
+  - {name: w0_nopin, set: [data.num_workers=0, data.pin_memory=false, data.non_blocking=false]}
+  - {name: w0_pin, set: [data.num_workers=0, data.pin_memory=true]}
+  - {name: w2_pin, set: [data.num_workers=2, data.pin_memory=true]}
+  - {name: w4_pin, set: [data.num_workers=4, data.pin_memory=true]}
+  - {name: w4_pin_blocking, set: [data.num_workers=4, data.pin_memory=true, data.non_blocking=false]}
+  - {name: w4_pin_cudaprefetch, set: [data.num_workers=4, data.pin_memory=true, data.cuda_prefetch=true]}
+  - {name: w8_pin_cudaprefetch, set: [data.num_workers=8, data.pin_memory=true, data.cuda_prefetch=true]}
+  - {name: w4_breakdown, set: [data.num_workers=4, data.pin_memory=true, timing=breakdown]}
+  - {name: w0_breakdown, set: [data.num_workers=0, data.pin_memory=true, timing=breakdown]}

@@ -1,0 +1,14 @@
+# CPU smoke test: tiny model, synthetic data, runs in ~10 s on a laptop. Uses the real training stack.
+model: tiny
+run_name: cpu_smoke
+out_dir: runs
+device: cpu
+max_steps: 60
+lr: 3.0e-3
+warmup_steps: 5
+micro_batch_size: 8
+log_interval: 10
+eval_interval: 30
+checkpoint:
+  dir: runs/cpu_smoke/checkpoints
+  interval: 30

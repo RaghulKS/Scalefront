@@ -1,0 +1,12 @@
+# Experiment E (weak scaling): FIXED per-GPU work (8 seqs x 1024 per GPU per step); global batch grows
+# with GPU count. Throughput gains here are NOT a fixed-workload speedup.
+name: scaling_weak
+base: configs/training/bench_medium.yaml
+repeats: 3
+scaling: weak
+set: [strategy=ddp, micro_batch_size=8, grad_accum_steps=1]
+variants:
+  - {name: ddp_1gpu, nproc: 1}
+  - {name: ddp_2gpu, nproc: 2}
+  - {name: ddp_4gpu, nproc: 4}
+  - {name: ddp_8gpu_2node, nproc: 8, nodes: 2}

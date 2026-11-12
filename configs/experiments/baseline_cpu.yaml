@@ -1,0 +1,10 @@
+# Experiment A (context only): CPU vs GPU on the tiny model. Not a fair hardware comparison; it shows
+# that tiny models are launch/overhead-bound on GPU.
+name: baseline_cpu
+base: configs/training/cpu_smoke.yaml
+repeats: 3
+set: [max_steps=100, eval_interval=0, "checkpoint.dir=null", "checkpoint.interval=0", micro_batch_size=32]
+variants:
+  - {name: cpu_fp32, set: [device=cpu]}
+  - {name: gpu_fp32, set: [device=cuda]}
+  - {name: gpu_bf16, set: [device=cuda, precision=bf16]}

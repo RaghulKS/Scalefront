@@ -1,0 +1,23 @@
+# Single-GPU quickstart: 77M-parameter model, BF16, tuned input pipeline.
+model: small
+run_name: ddp
+strategy: ddp
+device: cuda
+precision: bf16
+micro_batch_size: 16
+max_steps: 300
+lr: 6.0e-4
+min_lr: 6.0e-5
+warmup_steps: 30
+log_interval: 20
+eval_interval: 100
+data:
+  kind: synthetic
+  synthetic_train_samples: 100000
+  num_workers: 4
+  pin_memory: true
+  persistent_workers: true
+  cuda_prefetch: true
+checkpoint:
+  dir: runs/ddp/checkpoints
+  interval: 100

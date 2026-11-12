@@ -1,0 +1,11 @@
+# Experiment G: do infrastructure changes preserve convergence? Real text (TinyStories), identical init,
+# data order, global batch (64 x 512 tokens), optimizer, schedule and token budget (65.5M tokens).
+name: convergence
+base: configs/training/tinystories_small.yaml
+repeats: 1
+variants:
+  - {name: fp32_1gpu, set: [precision=fp32]}
+  - {name: bf16_1gpu, set: [precision=bf16]}
+  - {name: bf16_ac_1gpu, set: [precision=bf16, activation_checkpointing=true]}
+  - {name: bf16_ddp_4gpu, nproc: 4, set: [strategy=ddp, grad_accum_steps=1]}
+  - {name: bf16_fsdp_4gpu, nproc: 4, set: [strategy=fsdp, grad_accum_steps=1]}

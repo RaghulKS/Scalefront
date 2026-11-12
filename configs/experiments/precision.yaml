@@ -1,0 +1,10 @@
+# Experiment B: FP32 vs BF16 vs FP16 on one GPU; identical model, data, batch, optimizer.
+# fp32 = strict FP32 (TF32 matmul disabled, PyTorch default): the reference for speedups.
+name: precision
+base: configs/training/bench_medium.yaml
+repeats: 3
+set: [micro_batch_size=8]
+variants:
+  - {name: fp32, set: [precision=fp32]}
+  - {name: bf16, set: [precision=bf16]}
+  - {name: fp16, set: [precision=fp16]}

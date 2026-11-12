@@ -194,3 +194,104 @@ class TrainStream:
 def eval_batches(ds: Dataset, cfg: TrainConfig, rank: int, world: int) -> DataLoader:
     sampler = ResumableDistributedSampler(len(ds), rank, world, cfg.seed, shuffle=False)  # type: ignore[arg-type]
     return make_loader(ds, sampler, cfg)
+
+
+# ---------------------------------------------------------------- dataset preparation
+
+DATASETS = {
+    # Public-domain Shakespeare compilation from karpathy/char-rnn (MIT repo). ~1 MB: demos / CI only.
+    "tinyshakespeare": {
+        "url": "https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt",
+        "license": "public domain text (works of Shakespeare)",
+    },
+    # TinyStories (Eldan & Li, 2023), GPT-4 generated stories. CDLA-Sharing-1.0.
+    "tinystories": {
+        "train_url": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-train.txt",
+        "val_url": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-valid.txt",
+        "license": "CDLA-Sharing-1.0",
+    },
+}
+
+
+def _download(url: str, dest: Path) -> Path:
+    import urllib.request
+
+    if not dest.exists():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_suffix(".part")
+        urllib.request.urlretrieve(url, tmp)  # noqa: S310 (fixed https URLs above)
+        tmp.replace(dest)
+    return dest
+
+
+def _encode_docs(docs, enc, out: Path, max_tokens: int) -> int:
+    """GPT-2 BPE, EOT token appended after every document, written as flat uint16."""
+    n = 0
+    with open(out, "wb") as f:
+        batch: list[str] = []
+
+        def flush() -> int:
+            ids = [t for doc in enc.encode_ordinary_batch(batch) for t in (*doc, enc.eot_token)]
+            arr = np.asarray(ids[: max(0, max_tokens - n)] if max_tokens else ids, dtype=np.uint16)
+            arr.tofile(f)
+            return len(arr)
+
+        for doc in docs:
+            batch.append(doc)
+            if len(batch) == 1024:
+                n += flush()
+                batch = []
+                if max_tokens and n >= max_tokens:
+                    return n
+        if batch:
+            n += flush()
+    return n
+
+
+def _split_stories(path: Path):
+    buf: list[str] = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if "<|endoftext|>" in line:
+                doc = "".join(buf).strip()
+                if doc:
+                    yield doc
+                buf = []
+            else:
+                buf.append(line)
+    if "".join(buf).strip():
+        yield "".join(buf).strip()
+
+
+def prepare_dataset(name: str, out_dir: str | Path, max_train_tokens: int = 0) -> dict:
+    import json
+
+    import tiktoken
+
+    enc = tiktoken.get_encoding("gpt2")
+    out = Path(out_dir)
+    raw = out / "raw"
+    if name == "tinyshakespeare":
+        text = _download(DATASETS[name]["url"], raw / "input.txt").read_text(encoding="utf-8")
+        cut = int(len(text) * 0.9)  # deterministic contiguous split: first 90% train, last 10% val
+        n_train = _encode_docs([text[:cut]], enc, out / "train.bin", max_train_tokens)
+        n_val = _encode_docs([text[cut:]], enc, out / "val.bin", 0)
+    elif name == "tinystories":
+        tr = _download(DATASETS[name]["train_url"], raw / "train.txt")
+        va = _download(DATASETS[name]["val_url"], raw / "valid.txt")  # official validation split
+        n_train = _encode_docs(_split_stories(tr), enc, out / "train.bin", max_train_tokens)
+        n_val = _encode_docs(_split_stories(va), enc, out / "val.bin", 0)
+    else:
+        raise ValueError(f"unknown dataset {name!r}; choose from {list(DATASETS)}")
+    meta = {
+        "dataset": name,
+        "tokenizer": "tiktoken gpt2",
+        "eot_token": enc.eot_token,
+        "dtype": "uint16",
+        "train_tokens": n_train,
+        "val_tokens": n_val,
+        "license": DATASETS[name]["license"],
+        "source": {k: v for k, v in DATASETS[name].items() if k.endswith("url")},
+    }
+    (out / "meta.json").write_text(json.dumps(meta, indent=1))
+    return meta

@@ -1,0 +1,14 @@
+# One-variable ablations around the BF16 single-GPU baseline: compile, optimizer impl, DDP buckets.
+name: optimizations
+base: configs/training/bench_medium.yaml
+repeats: 3
+variants:
+  - {name: baseline, set: []}
+  - {name: compile, set: [compile=true]}
+  - {name: adamw_foreach, set: [optimizer_impl=foreach]}
+  - {name: adamw_forloop, set: [optimizer_impl=forloop]}
+  - {name: ddp4_bucket25, nproc: 4, set: [strategy=ddp, ddp_bucket_cap_mb=25]}
+  - {name: ddp4_bucket100, nproc: 4, set: [strategy=ddp, ddp_bucket_cap_mb=100]}
+  - {name: ddp4_bucket5, nproc: 4, set: [strategy=ddp, ddp_bucket_cap_mb=5]}
+  - {name: fsdp4_prefetch_implicit, nproc: 4, set: [strategy=fsdp]}
+  - {name: fsdp4_prefetch_explicit2, nproc: 4, set: [strategy=fsdp, fsdp_explicit_prefetch=2]}

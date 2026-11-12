@@ -1,0 +1,23 @@
+# Convergence experiments on real text (TinyStories, GPT-2 BPE). Prepare with:
+#   scalefront prepare-data --dataset tinystories --out data/tinystories --max-train-tokens 200000000
+model: small              # 77.2M params, seq 512
+run_name: tinystories
+device: cuda
+precision: bf16
+micro_batch_size: 16
+grad_accum_steps: 4       # 64 seqs x 512 = 32,768 tokens per optimizer step (1 GPU)
+max_steps: 2000           # 65.5M training tokens
+lr: 1.0e-3
+min_lr: 1.0e-4
+warmup_steps: 100
+weight_decay: 0.1
+log_interval: 20
+eval_interval: 100
+eval_batches: 40
+target_val_loss: 2.0
+data:
+  kind: tokens
+  path: data/tinystories
+  num_workers: 4
+  pin_memory: true
+  persistent_workers: true
