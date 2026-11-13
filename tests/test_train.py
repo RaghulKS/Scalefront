@@ -141,3 +141,13 @@ def test_weights_only_loader_roundtrip(tmp_path):
     m = ckpt.load_model_weights(ckpt.list_checkpoints(ck)[-1], Transformer(cfg.model))
     _, loss = m(torch.zeros(1, 8, dtype=torch.long), torch.zeros(1, 8, dtype=torch.long))
     assert torch.isfinite(loss)
+
+
+def test_device_mismatch_rejected(tmp_path):
+    """Regression: a CUDA config must never silently run on CPU (an early GPU test helper did)."""
+    from scalefront.config import ConfigError
+    from scalefront.distributed import DistEnv
+    from scalefront.train import Trainer
+
+    with pytest.raises(ConfigError, match="device=cuda"):
+        Trainer(tiny_cfg(tmp_path, "device=cuda"), DistEnv())

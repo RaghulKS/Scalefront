@@ -31,10 +31,10 @@ def tiny_cfg(tmp_path: Path, *overrides: str):
 
 
 def run_single(cfg):
-    from scalefront.distributed import DistEnv
+    from scalefront.distributed import init_distributed
     from scalefront.train import Trainer
 
-    t = Trainer(cfg, DistEnv())
+    t = Trainer(cfg, init_distributed(cfg))  # resolves device (cuda/cpu) exactly like the CLI
     return t, t.run()
 
 

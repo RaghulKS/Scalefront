@@ -99,6 +99,8 @@ class Trainer:
     def __init__(self, cfg: TrainConfig, env: DistEnv):
         self.cfg, self.env = cfg, env
         self.dev = env.device
+        if cfg.device != "auto" and self.dev.type != cfg.device:
+            raise ConfigError(f"config requests device={cfg.device} but the process runs on {self.dev}")
         if cfg.deterministic:
             os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
             torch.use_deterministic_algorithms(True, warn_only=True)

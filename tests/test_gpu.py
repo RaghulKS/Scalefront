@@ -59,7 +59,10 @@ def test_single_gpu_training(tmp_path, precision):
             "timing=breakdown",
         )
     )
-    assert s["status"] == "ok" and s["final_train_loss"] < 6.0
+    assert s["status"] == "ok" and s["device"].startswith("NVIDIA")
+    losses = [json.loads(x)["loss"] for x in (tmp_path / "run" / "metrics.jsonl").read_text().splitlines()
+              if json.loads(x)["kind"] == "train"]
+    assert losses[-1] < losses[0]
     assert s["peak_mem_allocated_gib"] > 0
     assert {"forward", "backward", "optimizer"} <= set(s["phases_s_per_step"])
 
