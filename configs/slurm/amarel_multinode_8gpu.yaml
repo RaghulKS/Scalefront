@@ -1,0 +1,13 @@
+# Two nodes x 4 A100 over InfiniBand; whole nodes for clean measurements.
+name: sf-mn8
+args: [train, -c, configs/training/fsdp.yaml]
+nodes: 2
+gpus_per_node: 4
+cpus_per_task: 32
+mem: 200G
+time: "01:00:00"
+partition: gpu
+account: general
+constraint: ampere
+exclusive: true
+env: {NCCL_DEBUG: WARN, PYTHONUNBUFFERED: "1"}

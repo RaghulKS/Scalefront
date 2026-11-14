@@ -1,0 +1,12 @@
+# Example job spec for `scalefront slurm submit`. Account/partition/constraint verified on Amarel
+# 2026-12-06 for this user; replace for other clusters/accounts.
+name: sf-ddp4
+args: [train, -c, configs/training/ddp.yaml]
+nodes: 1
+gpus_per_node: 4
+cpus_per_task: 32
+mem: 200G
+time: "01:00:00"
+partition: gpu
+account: general
+constraint: ampere

@@ -1,0 +1,44 @@
+# CPU-only CI. GitHub-hosted runners have no GPUs: GPU/NCCL tests are skipped here (reported as skipped)
+# and validated on Amarel instead (benchmarks/results/gpu_tests/).
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv venv --python 3.11 && uv pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu && uv pip install -e ".[dev]"
+      - run: uv run --no-sync ruff check src tests scripts
+      - run: uv run --no-sync ruff format --check src tests scripts
+      - run: uv run --no-sync mypy
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv venv --python 3.11 && uv pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu && uv pip install -e ".[dev,report]"
+      - name: unit + integration + multi-process gloo tests
+        run: uv run --no-sync pytest -q -rs --timeout=600
+      - name: CPU demo through the CLI (the documented quickstart)
+        run: |
+          uv run --no-sync scalefront doctor
+          uv run --no-sync scalefront train -c configs/training/cpu_smoke.yaml -s out_dir=/tmp/demo
+          uv run --no-sync scalefront resume -c configs/training/cpu_smoke.yaml --checkpoint auto -s out_dir=/tmp/demo -s max_steps=80
+          uv run --no-sync scalefront report --results benchmarks/results --out /tmp/report
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
