@@ -52,9 +52,7 @@ def torchrun(
         "scalefront",
         *args,
     ]
-    # Pin gloo to loopback: hosts whose hostname maps to 127.0.1.1 (Debian/WSL /etc/hosts) otherwise
-    # fail to reconnect after a torchrun worker-group restart (see docs/debugging-log.md, case 1).
-    base = {"OMP_NUM_THREADS": "1", "GLOO_SOCKET_IFNAME": os.environ.get("GLOO_SOCKET_IFNAME", "lo")}
+    base = {"OMP_NUM_THREADS": "1"}
     return subprocess.run(
         cmd,
         capture_output=True,

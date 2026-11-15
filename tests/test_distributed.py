@@ -2,7 +2,10 @@
 
 Equivalence strategy: W ranks x micro-batch B see exactly the same global batch as one process with
 micro-batch W*B (see data.py sharding invariant), so final weights must match within fp32 reduction-order
-tolerance. If the sampler duplicated or dropped samples across ranks, these comparisons would fail.
+tolerance. atol=1e-4 (30x below lr=3e-3): Adam's update ~ lr*g/|g| amplifies reduction-order noise in
+near-zero gradient elements (observed 1.2e-5 on one element on CI CPUs); a missing or wrong all-reduce
+produces errors of order lr across many elements. If the sampler duplicated or dropped samples across
+ranks, these comparisons would fail.
 """
 
 import json
@@ -72,7 +75,7 @@ def losses(tmp: Path, name: str) -> list[float]:
 def test_two_rank_matches_single_process(tmp_path, strategy):
     cfg, ref = single_ref(tmp_path, 8)
     launch(tmp_path, strategy, 2, f"strategy={strategy}", "micro_batch_size=4")
-    assert_state_close(final_weights(tmp_path / f"ck_{strategy}", cfg), ref, atol=1e-5)
+    assert_state_close(final_weights(tmp_path / f"ck_{strategy}", cfg), ref, atol=1e-4)
     # globally aggregated (all-reduced) training loss equals the single-process loss on the same batch
     for a, b in zip(losses(tmp_path, strategy), losses(tmp_path, "single"), strict=True):
         assert a == pytest.approx(b, abs=1e-5)
@@ -83,13 +86,13 @@ def test_accumulation_with_sync_suppression(tmp_path, strategy):
     """no_sync (DDP) / set_requires_gradient_sync(False) (FSDP) on non-final micro-steps."""
     cfg, ref = single_ref(tmp_path, 8)
     launch(tmp_path, strategy, 2, f"strategy={strategy}", "micro_batch_size=2", "grad_accum_steps=2")
-    assert_state_close(final_weights(tmp_path / f"ck_{strategy}", cfg), ref, atol=1e-5)
+    assert_state_close(final_weights(tmp_path / f"ck_{strategy}", cfg), ref, atol=1e-4)
 
 
 def test_four_ranks_fsdp(tmp_path):
     cfg, ref = single_ref(tmp_path, 8)
     launch(tmp_path, "fsdp4", 4, "strategy=fsdp", "micro_batch_size=2")
-    assert_state_close(final_weights(tmp_path / "ck_fsdp4", cfg), ref, atol=1e-5)
+    assert_state_close(final_weights(tmp_path / "ck_fsdp4", cfg), ref, atol=1e-4)
 
 
 def test_worker_crash_then_resume_matches_reference(tmp_path):
@@ -156,8 +159,8 @@ def test_fsdp_checkpoint_resumes_under_ddp_and_single(tmp_path):
     )
     run_single(cfg)
     ref = final_weights(tmp_path / "ck_src", cfg)
-    assert_state_close(final_weights(tmp_path / "ck_to_ddp", cfg), ref, atol=1e-5)
-    assert_state_close(final_weights(tmp_path / "ck_single", cfg), ref, atol=1e-5)
+    assert_state_close(final_weights(tmp_path / "ck_to_ddp", cfg), ref, atol=1e-4)
+    assert_state_close(final_weights(tmp_path / "ck_single", cfg), ref, atol=1e-4)
 
 
 def test_strategy_single_rejects_multi_rank(tmp_path):

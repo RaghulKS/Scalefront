@@ -75,13 +75,16 @@ def init_distributed(cfg: TrainConfig) -> DistEnv:
     kwargs: dict[str, Any] = {}
     if backend == "nccl":
         kwargs["device_id"] = device  # eager NCCL communicator init bound to this GPU
-    dist.init_process_group(
-        backend=backend,
-        rank=rank,
-        world_size=world,
-        timeout=datetime.timedelta(seconds=cfg.dist_timeout_s),
-        **kwargs,
-    )
+    timeout = datetime.timedelta(seconds=cfg.dist_timeout_s)
+    if os.environ.get("TORCHELASTIC_USE_AGENT_STORE") == "True":
+        # torchrun's agent store outlives worker restarts. Namespace keys per restart attempt so a
+        # restarted group can never read the previous attempt's (dead) peer addresses -- observed as
+        # gloo "Connection refused" races after --max-restarts (docs/progress.md, debugging case 1).
+        attempt = os.environ.get("TORCHELASTIC_RESTART_COUNT", "0")
+        addr, port = os.environ["MASTER_ADDR"], int(os.environ["MASTER_PORT"])
+        store = dist.TCPStore(addr, port, world, is_master=False, timeout=timeout)
+        kwargs["store"] = dist.PrefixStore(f"scalefront/attempt_{attempt}", store)
+    dist.init_process_group(backend=backend, rank=rank, world_size=world, timeout=timeout, **kwargs)
     return DistEnv(rank, local_rank, world, local_world, device, backend)
 
 
