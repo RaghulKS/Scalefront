@@ -31,7 +31,7 @@ def make_profiler(run_dir: Path, rank: int, wait: int, warmup: int, active: int)
         path = trace_dir / f"trace_rank{rank}.json"
         prof.export_chrome_trace(str(path))
         summary = {"rank": rank, "overlap": analyze_trace(path), "top_kernels": top_ops(prof, 15)}
-        (trace_dir / f"profile_summary_rank{rank}.json").write_text(json.dumps(summary, indent=1))
+        (run_dir / f"profile_summary_rank{rank}.json").write_text(json.dumps(summary, indent=1))
         with open(path, "rb") as f, gzip.open(f"{path}.gz", "wb") as g:  # traces are large; keep gz
             g.write(f.read())
         path.unlink()

@@ -119,6 +119,14 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
     from scalefront.benchmark import aggregate, load_suite, run_suite
 
     spec = args.spec or f"configs/experiments/{args.suite}.yaml"
+    if args.emit_args:  # used by scripts/slurm/multinode_variant.sbatch
+        from scalefront.benchmark import variant_command
+
+        suite = load_suite(spec)
+        v = next(x for x in suite["variants"] if x["name"] == args.emit_args[0])
+        cmd = variant_command(suite, v, Path(args.results) / suite["name"], int(args.emit_args[1]))
+        print(" ".join(cmd[cmd.index("scalefront") + 1 :]))
+        return 0
     if args.aggregate_only:
         suite = load_suite(spec)
         res = aggregate(Path(args.results) / suite["name"], suite)
@@ -223,6 +231,9 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--dry-run", action="store_true", help="print commands without running")
     b.add_argument("--aggregate-only", action="store_true", help="re-aggregate existing raw results")
     b.add_argument("--timeout", type=int, default=3600, help="per-run timeout (s)")
+    b.add_argument(
+        "--emit-args", nargs=2, metavar=("VARIANT", "REP"), help="print scalefront args for one run"
+    )
     b.set_defaults(fn=cmd_benchmark)
 
     cm = sub.add_parser("comm", help="collective bandwidth microbenchmark (run under torchrun)")
