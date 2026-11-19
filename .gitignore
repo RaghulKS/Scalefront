@@ -14,9 +14,8 @@ data/
 *.bin
 *.distcp
 .metadata
-# local-only execution state and private interview-prep material
+# local-only execution state
 .scalefront-state.md
-study/
 benchmarks/results/**/checkpoints/
 benchmarks/results/**/traces/
 .scalefront/

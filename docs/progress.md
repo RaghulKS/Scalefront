@@ -54,3 +54,6 @@ Status vocabulary: **HW** = hardware-validated (real GPU run, evidence linked), 
 
 ## Next actions
 See docs/implementation-plan.md.
+
+## Commit SHA rewrite (2026-12-06)
+History was rewritten once (author identity normalized, trailers removed; timestamps preserved), which changed every SHA. Runs that recorded the pre-rewrite source commit `0d4f3188324c83ebf9e6acf96a9c6d64d0141f9b` correspond to `f2a6bcdc22d4ba426e08d00fd65709e39b2483ec` (same tree). Earlier runs (precision, scaling_weak, gpu_tests) predate SHA recording and ran from the tree of `fix(tests): single-process GPU tests silently ran on CPU` plus later tracked edits synced mid-suite.
