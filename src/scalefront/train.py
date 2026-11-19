@@ -76,7 +76,11 @@ def build_optimizer(model: nn.Module, cfg: TrainConfig, device: torch.device) ->
 def _check_precision(cfg: TrainConfig, device: torch.device) -> torch.dtype | None:
     if cfg.precision == "fp32":
         return None
-    if cfg.precision == "bf16" and device.type == "cuda" and not torch.cuda.is_bf16_supported():
+    if (
+        cfg.precision == "bf16"
+        and device.type == "cuda"
+        and not torch.cuda.is_bf16_supported(including_emulation=False)
+    ):
         raise ConfigError(f"bf16 requested but {torch.cuda.get_device_name(device)} lacks bf16 support")
     return torch.bfloat16 if cfg.precision == "bf16" else torch.float16
 
@@ -130,6 +134,12 @@ class Trainer:
         train_ds, val_ds = build_datasets(cfg)
         self.stream = TrainStream(train_ds, cfg, env.rank, env.world_size, self.dev)
         self.val_loader = eval_batches(val_ds, cfg, env.rank, env.world_size)
+        if cfg.eval_interval and len(self.val_loader) == 0:
+            raise ConfigError(
+                f"validation set too small: {len(val_ds)} samples < world_size x micro_batch_size "  # type: ignore[arg-type]
+                f"({env.world_size} x {cfg.micro_batch_size}); enlarge it or set eval_interval=0"
+            )
+        self._last_saved_step = -1
         self.batch = effective_batch(cfg, env.world_size)
         self.step, self.tokens_seen = 0, 0
         self.resumed_from: str | None = None
@@ -169,7 +179,7 @@ class Trainer:
         path: str | None = c.resume
         if c.resume == "auto":
             found = (
-                ckpt.find_latest_valid(c.dir or "", checksums=False, log=self.log)
+                ckpt.find_latest_valid(c.dir or "", checksums=c.verify_checksums, log=self.log)
                 if self.env.is_main
                 else None
             )
@@ -180,11 +190,13 @@ class Trainer:
         assert path is not None
         state, info = ckpt.load(path, self.model, self.opt, self.env, checksums=c.verify_checksums)
         self.sched.load_state_dict(state["scheduler"])
-        self.scaler.load_state_dict(state["scaler"])
+        if state["scaler"] and self.scaler.is_enabled():  # empty when saved from an fp32/bf16 run
+            self.scaler.load_state_dict(state["scaler"])
         self.stream.load_state_dict(state["data"])
         self.step, self.tokens_seen = state["step"], state["tokens_seen"]
         self.train_time_s, self.target_hit = state.get("train_time_s", 0.0), state.get("target_hit")
         self.resumed_from = path
+        self._last_saved_step = self.step
         self.log(
             f"[resume] {path} at step {self.step} (read {info['read_s']:.2f}s, rng={info['rng_restored']})"
         )
@@ -192,6 +204,9 @@ class Trainer:
 
     def save(self) -> None:
         c = self.cfg.checkpoint
+        if self.step == self._last_saved_step:
+            return  # already published (e.g. resumed at max_steps, or time-stop on a ckpt step)
+        self._last_saved_step = self.step
         info = ckpt.save(
             c.dir or "",
             self.step,
@@ -307,6 +322,8 @@ class Trainer:
             self.run_dir.mkdir(parents=True, exist_ok=True)
             (self.run_dir / f"summary_oom_rank{env.rank}.json").write_text(json.dumps(summary))
             print(f"[oom] rank {env.rank} out of memory at step {self.step}", flush=True)
+            if env.is_distributed:
+                os._exit(3)  # peers may block in pending collectives; let torchrun tear the group down
             raise
         finally:
             self.logger.close()
@@ -324,7 +341,8 @@ class Trainer:
         phase_acc: dict[str, float] = {}
         steps_in_interval = 0
         self.sync()
-        t_interval = time.perf_counter()
+        t_interval = time.perf_counter()  # throughput interval start (pauses shifted out)
+        t_mark = t_interval  # last point credited to train_time_s
         wall_start = t_interval
         if dev.type == "cuda":
             torch.cuda.reset_peak_memory_stats(dev)
@@ -354,7 +372,8 @@ class Trainer:
                 self.sync()
                 now = time.perf_counter()
                 dt = now - t_interval
-                self.train_time_s += dt
+                self.train_time_s += now - t_mark
+                t_mark = now
                 per_rank = all_gather_floats(
                     [
                         phase_acc.get("data_wait_host", 0.0),
@@ -401,10 +420,19 @@ class Trainer:
                 phase_acc, steps_in_interval = {}, 0
 
             # Eval / checkpoint time is excluded from throughput intervals and train_time_s.
+            do_eval = bool(cfg.eval_interval) and (
+                self.step % cfg.eval_interval == 0 or self.step == cfg.max_steps
+            )
+            do_ckpt = bool(cfg.checkpoint.interval) and self.step % cfg.checkpoint.interval == 0
+            do_ckpt = do_ckpt and self.step < cfg.max_steps
+            paused = do_eval or do_ckpt
+            if paused and not at_log:
+                self.sync()  # queued training work belongs to the interval, not to the pause
+                now = time.perf_counter()
+                self.train_time_s += now - t_mark
+                t_mark = now
             p0 = time.perf_counter()
-            paused = False
-            if cfg.eval_interval and (self.step % cfg.eval_interval == 0 or self.step == cfg.max_steps):
-                paused = True
+            if do_eval:
                 last_val = self.evaluate()
                 self.logger.log(
                     "eval",
@@ -425,12 +453,7 @@ class Trainer:
                         "val_loss": last_val,
                     }
                     self.logger.log("target_reached", **self.target_hit)
-            if (
-                cfg.checkpoint.interval
-                and self.step % cfg.checkpoint.interval == 0
-                and self.step < cfg.max_steps
-            ):
-                paused = True
+            if do_ckpt:
                 self.save()
             if cfg.max_time_s and at_log:
                 over = torch.tensor([float(time.perf_counter() - wall_start > cfg.max_time_s)], device=dev)
@@ -441,6 +464,8 @@ class Trainer:
                 t_interval = time.perf_counter()
             elif paused:
                 t_interval += time.perf_counter() - p0
+            if paused:
+                t_mark = time.perf_counter()
 
         if prof:
             prof.stop()

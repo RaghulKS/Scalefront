@@ -203,7 +203,7 @@ def build_parser() -> argparse.ArgumentParser:
             if name == "train"
             else "resume training from a checkpoint directory (or 'auto')",
         )
-        t.add_argument("--config", "-c", required=name == "train")
+        t.add_argument("--config", "-c", required=True)
         if name == "resume":
             t.add_argument(
                 "--checkpoint", required=True, help="checkpoint dir, or 'auto' with checkpoint.dir set"

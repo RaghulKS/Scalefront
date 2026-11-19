@@ -57,3 +57,9 @@ def test_nccl_on_cpu_rejected():
 def test_effective_batch():
     cfg = load_config(None, ["micro_batch_size=4", "grad_accum_steps=8", "model.seq_len=128"])
     assert effective_batch(cfg, 4) == {"global_batch_samples": 128, "global_batch_tokens": 128 * 128}
+
+
+def test_log_interval_and_model_string_override():
+    with pytest.raises(ConfigError, match="log_interval"):
+        load_config(None, ["log_interval=0"])
+    assert load_config(None, ["model=small"]).model.d_model == 512

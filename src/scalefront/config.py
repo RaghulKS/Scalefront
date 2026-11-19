@@ -192,6 +192,8 @@ def load_config(path: str | Path | None = None, overrides: list[str] | None = No
         if "=" not in ov:
             raise ConfigError(f"override must be key=value, got {ov!r}")
         k, v = ov.split("=", 1)
+        if k.strip() == "model":
+            k = "model.preset"  # `-s model=small` selects a preset
         _set_dotted(raw, k.strip(), yaml.safe_load(v))
     model_raw = dict(raw.get("model", {}))
     if "preset" in model_raw:
@@ -229,6 +231,8 @@ def validate(cfg: TrainConfig) -> None:
         errs.append("micro_batch_size, grad_accum_steps and max_steps must be positive")
     if cfg.warmup_steps >= cfg.max_steps and cfg.max_steps > 1:
         errs.append("warmup_steps must be < max_steps")
+    if cfg.log_interval <= 0 or cfg.eval_interval < 0 or cfg.eval_batches <= 0:
+        errs.append("log_interval and eval_batches must be positive; eval_interval >= 0")
     if cfg.min_lr > cfg.lr:
         errs.append("min_lr must be <= lr")
     if cfg.strategy == "fsdp" and cfg.precision == "fp16":

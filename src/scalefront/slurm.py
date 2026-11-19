@@ -47,6 +47,9 @@ class JobSpec:
         unknown = set(data) - set(cls.__dataclass_fields__)
         if unknown:
             raise ValueError(f"unknown job keys: {sorted(unknown)}")
+        if isinstance(data.get("time"), int):  # YAML 1.1 reads unquoted 1:00:00 as sexagesimal seconds
+            s = data["time"]
+            data["time"] = f"{s // 3600:02d}:{s % 3600 // 60:02d}:{s % 60:02d}"
         return cls(**data)
 
 
@@ -78,6 +81,7 @@ def render_sbatch(spec: JobSpec) -> str:
 source {shlex.quote(spec.venv)}/bin/activate
 export MASTER_ADDR=$(scontrol show hostnames "$SLURM_JOB_NODELIST" | head -n 1)
 export MASTER_PORT=$((20000 + SLURM_JOB_ID % 20000))
+export SRUN_CPUS_PER_TASK=$SLURM_CPUS_PER_TASK  # Slurm >= 22.05: srun no longer inherits it
 export OMP_NUM_THREADS=$(( SLURM_CPUS_PER_TASK / {nproc} > 0 ? SLURM_CPUS_PER_TASK / {nproc} : 1 ))
 {exports}
 echo "[sbatch] job=$SLURM_JOB_ID nodes=$SLURM_JOB_NODELIST master=$MASTER_ADDR:$MASTER_PORT nproc={nproc}"
@@ -163,9 +167,12 @@ class SlurmClient:
         return [json.loads(x) for x in self.registry.read_text().splitlines() if x.strip()]
 
     def status(self, job_id: str) -> dict[str, str]:
-        out = self._call(
-            "sacct", "-j", job_id, "-X", "-n", "-P", "-o", "JobID,JobName,State,ExitCode,Elapsed,NodeList"
-        )
+        try:
+            out = self._call(
+                "sacct", "-j", job_id, "-X", "-n", "-P", "-o", "JobID,JobName,State,ExitCode,Elapsed,NodeList"
+            )
+        except RuntimeError:  # accounting disabled / unavailable -> fall back to squeue
+            out = ""
         for line in out.splitlines():
             jid, name, state, code, elapsed, nodes = line.split("|")
             if jid.split("_")[0] == job_id.split("_")[0]:

@@ -135,21 +135,33 @@ def save(
             shutil.rmtree(final)
         os.replace(tmp, final)  # atomic publish
         if keep_last > 0:
-            apply_retention(root, keep_last)
+            apply_retention(root, keep_last, protect=final)
     barrier(env)
     return info
 
 
 def validate(path: Path, checksums: bool, env: DistEnv | None = None) -> None:
     """Raise CheckpointError if `path` is incomplete or corrupted. Checksums split across ranks."""
+    err = _local_errors(path, checksums, env)
+    # Every rank reaches this collective, even when its local check failed early.
+    if env is not None and env.is_distributed:
+        flag = torch.tensor([1.0 if err else 0.0], device=env.device)
+        if all_reduce(flag, env, "max").item() > 0 and not err:
+            err = f"{path}: integrity check failed on another rank"
+    if err:
+        raise CheckpointError(err)
+
+
+def _local_errors(path: Path, checksums: bool, env: DistEnv | None) -> str:
     man_path = path / MANIFEST
     if not man_path.is_file():
-        raise CheckpointError(f"{path}: no {MANIFEST} (incomplete checkpoint)")
+        return f"{path}: no {MANIFEST} (incomplete checkpoint)"
     try:
         files = json.loads(man_path.read_text())["files"]
-    except (json.JSONDecodeError, KeyError) as e:
-        raise CheckpointError(f"{path}: unreadable manifest: {e}") from e
-    names = sorted(files)
+        names = sorted(files)
+        [files[n]["bytes"] for n in names]  # noqa: B018 (schema check)
+    except (json.JSONDecodeError, KeyError, TypeError) as e:
+        return f"{path}: unreadable manifest: {e!r}"
     rank, world = (env.rank, env.world_size) if env else (0, 1)
     err = ""
     for i, name in enumerate(names):
@@ -162,12 +174,7 @@ def validate(path: Path, checksums: bool, env: DistEnv | None = None) -> None:
             err = f"{path}: sha256 mismatch for {name} (corrupted)"
         if err:
             break
-    if env is not None and env.is_distributed:
-        flag = torch.tensor([1.0 if err else 0.0], device=env.device)
-        if all_reduce(flag, env, "max").item() > 0 and not err:
-            err = f"{path}: integrity check failed on another rank"
-    if err:
-        raise CheckpointError(err)
+    return err
 
 
 def list_checkpoints(root: str | Path) -> list[Path]:
@@ -190,10 +197,11 @@ def find_latest_valid(root: str | Path, checksums: bool = False, log=print) -> P
     return None
 
 
-def apply_retention(root: Path, keep_last: int) -> None:
+def apply_retention(root: Path, keep_last: int, protect: Path | None = None) -> None:
     ckpts = list_checkpoints(root)
     for p in ckpts[:-keep_last]:
-        shutil.rmtree(p, ignore_errors=True)
+        if p != protect:  # never delete the checkpoint just written (e.g. after a rollback resume)
+            shutil.rmtree(p, ignore_errors=True)
     newest = step_of(ckpts[-1]) if ckpts else -1
     for p in root.glob(f"{PREFIX}*.tmp"):
         if step_of(p) < newest:

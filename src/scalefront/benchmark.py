@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -65,6 +67,14 @@ def variant_command(suite: dict[str, Any], v: dict[str, Any], out_dir: Path, rep
     ]
 
 
+def _kill_group(proc: subprocess.Popen) -> None:
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)  # type: ignore[attr-defined]
+    except (AttributeError, ProcessLookupError):  # Windows / already gone
+        proc.kill()
+    proc.wait()
+
+
 def run_suite(
     path: str | Path,
     results_root: str | Path = "benchmarks/results",
@@ -87,13 +97,17 @@ def run_suite(
                 print(" ".join(cmd))
                 continue
             run_dir = out_dir / v["name"] / f"rep{rep}"
-            run_dir.mkdir(parents=True, exist_ok=True)
+            shutil.rmtree(run_dir, ignore_errors=True)  # never aggregate a previous run's artifacts
+            run_dir.mkdir(parents=True)
             print(f"[bench] {suite['name']}/{v['name']} rep {rep}", flush=True)
             t0 = time.time()
             with open(run_dir / "stdout.log", "w") as log:
+                # own session so a timeout kills torchrun AND its workers (no orphans holding GPUs)
+                proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
                 try:
-                    rc = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, timeout=timeout).returncode
+                    rc = proc.wait(timeout=timeout)
                 except subprocess.TimeoutExpired:
+                    _kill_group(proc)
                     rc = -1
             status = (
                 "ok"
@@ -183,6 +197,12 @@ def aggregate(
     }
     if suite.get("scaling"):
         base = next((r for r in variants.values() if r.get("world_size") == 1 and r["n_ok"]), None)
+        ok = [r for r in variants.values() if r["n_ok"]]
+        if suite["scaling"] == "strong":
+            same = len({r["global_batch_tokens"] for r in ok}) <= 1
+        else:
+            same = len({r["global_batch_tokens"] // r["world_size"] for r in ok}) <= 1
+        result["workload_invariant_ok"] = same  # strong: equal global batch; weak: equal per-GPU batch
         if base:
             t1 = base["tokens_per_s"]["median"]
             for r in variants.values():

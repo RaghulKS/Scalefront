@@ -1,4 +1,4 @@
-"""Collective-communication microbenchmark (launch under torchrun / srun).
+"""Collective-communication microbenchmark (launch under torchrun, which sets RANK/WORLD_SIZE).
 
 Bandwidth conventions follow nccl-tests (PERFORMANCE.md):
     algbw = bytes / time

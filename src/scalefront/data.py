@@ -68,7 +68,9 @@ class ResumableDistributedSampler(Sampler[int]):
         self.epoch, self.start = 0, 0
 
     def set_epoch(self, epoch: int, start: int = 0) -> None:
-        self.epoch, self.start = epoch, start
+        # Align to the current world size: after a world-size change the saved position may not be a
+        # multiple of W, which would give ranks unequal lengths (and divergent epoch rollovers).
+        self.epoch, self.start = epoch, start - start % self.world
 
     def global_order(self) -> list[int]:
         if self.shuffle:
@@ -138,7 +140,8 @@ class TrainStream:
         return {"epoch": self.epoch, "consumed": self.consumed}
 
     def load_state_dict(self, s: dict[str, int]) -> None:
-        self.epoch, self.consumed = s["epoch"], s["consumed"]
+        step = self.cfg.micro_batch_size * self.world  # round down to a whole global micro-batch
+        self.epoch, self.consumed = s["epoch"], s["consumed"] - s["consumed"] % step
         self._it, self._next = None, None
 
     def _host_batch(self) -> tuple[torch.Tensor, tuple[int, int]]:

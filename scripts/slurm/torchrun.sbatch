@@ -18,6 +18,7 @@ source "${SCALEFRONT_VENV:-$PWD/.venv}/bin/activate"
 GPUS=${SLURM_GPUS_ON_NODE:-$(nvidia-smi -L | wc -l)}
 export MASTER_ADDR=$(scontrol show hostnames "$SLURM_JOB_NODELIST" | head -n 1)
 export MASTER_PORT=$((20000 + SLURM_JOB_ID % 20000))
+export SRUN_CPUS_PER_TASK=$SLURM_CPUS_PER_TASK  # Slurm >= 22.05: srun no longer inherits it
 export OMP_NUM_THREADS=$(( SLURM_CPUS_PER_TASK / GPUS > 0 ? SLURM_CPUS_PER_TASK / GPUS : 1 ))
 export PYTHONUNBUFFERED=1
 echo "[sbatch] job=$SLURM_JOB_ID nodes=$SLURM_JOB_NODELIST ($SLURM_NNODES) gpus/node=$GPUS master=$MASTER_ADDR:$MASTER_PORT"

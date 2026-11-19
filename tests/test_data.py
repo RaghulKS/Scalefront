@@ -80,3 +80,14 @@ def test_stream_resume_exact_across_epoch_boundary():
 def test_stream_targets_are_shifted_inputs():
     x, y = next(_stream())
     assert torch.equal(x[:, 1:], y[:, :-1])
+
+
+def test_sampler_start_realigned_after_world_size_change():
+    """A position saved at W=2 (not a multiple of W=4) must still give equal per-rank lengths."""
+    lens = []
+    for r in range(4):
+        s = ResumableDistributedSampler(100, r, 4, seed=0)
+        s.set_epoch(0, start=6)
+        lens.append(len(list(s)))
+        assert len(list(s)) == len(s)
+    assert len(set(lens)) == 1

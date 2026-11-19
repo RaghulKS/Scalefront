@@ -63,6 +63,11 @@ flowchart TB
 - Mixed precision: `MixedPrecisionPolicy(param_dtype=bf16, reduce_dtype=fp32)`. Compute and all-gathers run
   in BF16, gradient reduce-scatter runs in FP32, and the sharded master weights stay FP32. Autocast is
   not used under FSDP.
+- **"bf16" is not the same recipe under DDP and FSDP.** DDP/single use autocast: parameters and the
+  residual stream stay FP32 and only matmul/attention inputs are cast. FSDP's `param_dtype=bf16` casts the
+  parameters themselves, so the embedding output, the residual stream and RMSNorm weights are BF16.
+  DDP-vs-FSDP comparisons (throughput, memory, convergence) therefore include this precision difference.
+  It is reported alongside every such result, not hidden.
 - The last block is not resharded after forward (its parameters are needed immediately by backward).
   `fsdp_reshard_after_forward=false` keeps all parameters unsharded between forward and backward
   (ZeRO-2-like: less communication, more memory).

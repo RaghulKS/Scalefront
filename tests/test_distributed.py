@@ -74,7 +74,7 @@ def losses(tmp: Path, name: str) -> list[float]:
 @pytest.mark.parametrize("strategy", ["ddp", "fsdp"])
 def test_two_rank_matches_single_process(tmp_path, strategy):
     cfg, ref = single_ref(tmp_path, 8)
-    launch(tmp_path, strategy, 2, f"strategy={strategy}", "micro_batch_size=4")
+    launch(tmp_path, strategy, 2, f"strategy={strategy}", "micro_batch_size=4", "eval_interval=6")
     assert_state_close(final_weights(tmp_path / f"ck_{strategy}", cfg), ref, atol=1e-4)
     # globally aggregated (all-reduced) training loss equals the single-process loss on the same batch
     for a, b in zip(losses(tmp_path, strategy), losses(tmp_path, "single"), strict=True):

@@ -83,7 +83,7 @@ def plot_suite(suite: dict[str, Any], out: Path) -> list[str]:
         tps = [p["tokens_per_s"]["median"] for p in pts]
         fig, ax = plt.subplots()
         ax.plot(n, tps, marker="o", color=SERIES[0], label="measured")
-        ax.plot(n, [tps[0] * k for k in n], ls="--", color=INK2, lw=1, label="ideal linear")
+        ax.plot(n, [tps[0] * k / n[0] for k in n], ls="--", color=INK2, lw=1, label="ideal linear")
         ax.set(
             title=f"{name}: throughput vs GPUs ({suite['scaling']} scaling)",
             xlabel="GPUs",

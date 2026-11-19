@@ -161,7 +161,8 @@ def run_metadata() -> dict[str, Any]:
     }
     if meta["git_sha"] is None and Path(".git_sha").exists():
         # tree deployed without .git (e.g. `git archive` to a cluster): sync writes the source commit here
-        meta["git_sha"], meta["source_tree"] = Path(".git_sha").read_text().split()[:2]
+        parts = Path(".git_sha").read_text().split() + [None, None]
+        meta["git_sha"], meta["source_tree"] = parts[0], parts[1]
     if torch.cuda.is_available():
         meta["gpus"] = [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())]
         meta["nccl"] = ".".join(map(str, torch.cuda.nccl.version())) if hasattr(torch.cuda, "nccl") else None

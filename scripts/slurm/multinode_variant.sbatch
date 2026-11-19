@@ -7,11 +7,12 @@
 #SBATCH --mem=200G
 #SBATCH --time=02:00:00
 #SBATCH --output=logs/%x-%j.out
-set -euo pipefail
+set -uo pipefail
 source "${SCALEFRONT_VENV:-$PWD/.venv}/bin/activate"
 SUITE=$1; VARIANT=$2; REPS=${3:-3}
 GPUS=${SLURM_GPUS_ON_NODE:-4}
 export MASTER_ADDR=$(scontrol show hostnames "$SLURM_JOB_NODELIST" | head -n 1)
+export SRUN_CPUS_PER_TASK=$SLURM_CPUS_PER_TASK  # Slurm >= 22.05: srun no longer inherits it
 export OMP_NUM_THREADS=$(( SLURM_CPUS_PER_TASK / GPUS ))
 export PYTHONUNBUFFERED=1
 for rep in $(seq 0 $((REPS - 1))); do
@@ -23,5 +24,6 @@ for rep in $(seq 0 $((REPS - 1))); do
   srun --kill-on-bad-exit=1 --ntasks-per-node=1 \
     torchrun --nnodes="$SLURM_NNODES" --nproc_per_node="$GPUS" \
     --rdzv_id="$SLURM_JOB_ID-$rep" --rdzv_backend=c10d --rdzv_endpoint="$MASTER_ADDR:$MASTER_PORT" \
-    -m scalefront $ARGS 2>&1 | tee "benchmarks/results/$SUITE/$VARIANT/rep$rep/stdout.log" || echo "[multinode] rep $rep failed"
+    -m scalefront $ARGS 2>&1 | tee "benchmarks/results/$SUITE/$VARIANT/rep$rep/stdout.log" || { echo "[multinode] rep $rep failed"; FAILED=1; }
 done
+exit "${FAILED:-0}"
