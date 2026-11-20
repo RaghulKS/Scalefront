@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="12" time="546.287" timestamp="2026-12-06T16:47:40.064333-05:00" hostname="gpuk003.amarel.rutgers.edu"><testcase classname="tests.test_gpu" name="test_cuda_forward_backward_bf16" time="9.782" /><testcase classname="tests.test_gpu" name="test_bf16_capability_reported" time="0.001" /><testcase classname="tests.test_gpu" name="test_single_gpu_training[fp32]" time="67.764"><failure message="AssertionError: assert ('ok' == 'ok'&#10;  &#10;    ok and 6.129329204559326 &lt; 6.0)">tmp_path = PosixPath('/tmp/pytest-of-$USER/pytest-0/test_single_gpu_training_fp32_0')
+precision = 'fp32'
+
+    @pytest.mark.parametrize("precision", ["fp32", "bf16", "fp16"])
+    def test_single_gpu_training(tmp_path, precision):
+        _, s = run_single(tiny_cfg(tmp_path, *GPU, f"precision={precision}", "data.num_workers=2",
+                                   "data.pin_memory=true", "data.persistent_workers=true", "timing=breakdown"))
+&gt;       assert s["status"] == "ok" and s["final_train_loss"] &lt; 6.0
+E       AssertionError: assert ('ok' == 'ok'
+E         
+E           ok and 6.129329204559326 &lt; 6.0)
+
+tests/test_gpu.py:46: AssertionError</failure></testcase><testcase classname="tests.test_gpu" name="test_single_gpu_training[bf16]" time="0.461"><failure message="AssertionError: assert ('ok' == 'ok'&#10;  &#10;    ok and 6.129185676574707 &lt; 6.0)">tmp_path = PosixPath('/tmp/pytest-of-$USER/pytest-0/test_single_gpu_training_bf16_0')
+precision = 'bf16'
+
+    @pytest.mark.parametrize("precision", ["fp32", "bf16", "fp16"])
+    def test_single_gpu_training(tmp_path, precision):
+        _, s = run_single(tiny_cfg(tmp_path, *GPU, f"precision={precision}", "data.num_workers=2",
+                                   "data.pin_memory=true", "data.persistent_workers=true", "timing=breakdown"))
+&gt;       assert s["status"] == "ok" and s["final_train_loss"] &lt; 6.0
+E       AssertionError: assert ('ok' == 'ok'
+E         
+E           ok and 6.129185676574707 &lt; 6.0)
+
+tests/test_gpu.py:46: AssertionError</failure></testcase><testcase classname="tests.test_gpu" name="test_single_gpu_training[fp16]" time="1.276"><failure message="AssertionError: assert ('ok' == 'ok'&#10;  &#10;    ok and 6.1292901039123535 &lt; 6.0)">tmp_path = PosixPath('/tmp/pytest-of-$USER/pytest-0/test_single_gpu_training_fp16_0')
+precision = 'fp16'
+
+    @pytest.mark.parametrize("precision", ["fp32", "bf16", "fp16"])
+    def test_single_gpu_training(tmp_path, precision):
+        _, s = run_single(tiny_cfg(tmp_path, *GPU, f"precision={precision}", "data.num_workers=2",
+                                   "data.pin_memory=true", "data.persistent_workers=true", "timing=breakdown"))
+&gt;       assert s["status"] == "ok" and s["final_train_loss"] &lt; 6.0
+E       AssertionError: assert ('ok' == 'ok'
+E         
+E           ok and 6.1292901039123535 &lt; 6.0)
+
+tests/test_gpu.py:46: AssertionError</failure></testcase><testcase classname="tests.test_gpu" name="test_cuda_prefetch_matches_plain_loading" time="41.223"><failure message="ValueError: Expected a cuda device, but got: cpu">tmp_path = PosixPath('/tmp/pytest-of-$USER/pytest-0/test_cuda_prefetch_matches_pla0')
+
+    def test_cuda_prefetch_matches_plain_loading(tmp_path):
+        ov = [*GPU, "data.pin_memory=true", "eval_interval=0"]
+        a, _ = run_single(tiny_cfg(tmp_path, *ov, "run_name=a"))
+&gt;       b, _ = run_single(tiny_cfg(tmp_path, *ov, "run_name=b", "data.cuda_prefetch=true"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gpu.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:37: in run_single
+    t = Trainer(cfg, DistEnv())
+        ^^^^^^^^^^^^^^^^^^^^^^^
+/scratch/$USER/scalefront/src/scalefront/train.py:128: in __init__
+    self.stream = TrainStream(train_ds, cfg, env.rank, env.world_size, self.dev)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/scratch/$USER/scalefront/src/scalefront/data.py:131: in __init__
+    self.stream = torch.cuda.Stream(device) if cfg.data.cuda_prefetch else None
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+/scratch/$USER/scalefront/.venv/lib/python3.11/site-packages/torch/cuda/streams.py:45: in __new__
+    with torch.cuda.device(device):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/scratch/$USER/scalefront/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:738: in __init__
+    self.idx = _get_device_index(device, optional=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+device = device(type='cpu'), optional = True, allow_cpu = False
+
+    def _get_device_index(
+        device: Any, optional: bool = False, allow_cpu: bool = False
+    ) -&gt; int:
+        r"""Get the device index from :attr:`device`, which can be a torch.device object, a Python integer, or ``None``.
+    
+        If :attr:`device` is a torch.device object, returns the device index if it
+        is a CUDA device. Note that for a CUDA device without a specified index,
+        i.e., ``torch.device('cuda')``, this will return the current default CUDA
+        device if :attr:`optional` is ``True``. If :attr:`allow_cpu` is ``True``,
+        CPU devices will be accepted and ``-1`` will be returned in this case.
+    
+        If :attr:`device` is a Python integer, it is returned as is.
+    
+        If :attr:`device` is ``None``, this will return the current default CUDA
+        device if :attr:`optional` is ``True``.
+        """
+        if isinstance(device, int):
+            return device
+        if isinstance(device, str):
+            device = torch.device(device)
+        if isinstance(device, torch.device):
+            if allow_cpu:
+                if device.type not in ["cuda", "cpu"]:
+                    raise ValueError(f"Expected a cuda or cpu device, but got: {device}")
+            elif device.type != "cuda":
+&gt;               raise ValueError(f"Expected a cuda device, but got: {device}")
+E               ValueError: Expected a cuda device, but got: cpu
+
+/scratch/$USER/scalefront/.venv/lib/python3.11/site-packages/torch/cuda/_utils.py:656: ValueError</failure></testcase><testcase classname="tests.test_gpu" name="test_gpu_resume_matches_uninterrupted" time="0.681" /><testcase classname="tests.test_gpu" name="test_nccl_two_gpu_matches_single_gpu[ddp]" time="140.826" /><testcase classname="tests.test_gpu" name="test_nccl_two_gpu_matches_single_gpu[fsdp]" time="51.046" /><testcase classname="tests.test_gpu" name="test_nccl_bf16_training_and_crash_recovery[ddp]" time="88.642" /><testcase classname="tests.test_gpu" name="test_nccl_bf16_training_and_crash_recovery[fsdp]" time="66.676" /><testcase classname="tests.test_gpu" name="test_fsdp_reduces_per_gpu_memory" time="75.761" /></testsuite></testsuites>

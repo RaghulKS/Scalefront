@@ -1,0 +1,39 @@
+[scalefront] single world=1 nodes=1 backend=None device=cuda:0 precision=bf16 params=305.43M global_batch=32x1024 tokens
+[oom] rank 0 out of memory at step 0
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/scratch/$USER/scalefront/src/scalefront/__main__.py", line 5, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/scratch/$USER/scalefront/src/scalefront/cli.py", line 277, in main
+    return args.fn(args)
+           ^^^^^^^^^^^^^
+  File "/scratch/$USER/scalefront/src/scalefront/cli.py", line 101, in cmd_train
+    summary = main_train(cfg)
+              ^^^^^^^^^^^^^^^
+  File "/scratch/$USER/scalefront/src/scalefront/train.py", line 503, in main_train
+    return train(cfg)
+           ^^^^^^^^^^
+  File "/scratch/$USER/scalefront/src/scalefront/train.py", line 93, in train
+    return Trainer(cfg, env).run()
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/$USER/scalefront/src/scalefront/train.py", line 299, in run
+    return self._loop(meta)
+           ^^^^^^^^^^^^^^^^
+  File "/scratch/$USER/scalefront/src/scalefront/train.py", line 341, in _loop
+    loss, gnorm = self.train_step(timer)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/$USER/scalefront/src/scalefront/train.py", line 256, in train_step
+    _, loss = model(x, y)
+              ^^^^^^^^^^^
+  File "/scratch/$USER/scalefront/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/$USER/scalefront/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/$USER/scalefront/src/scalefront/model.py", line 141, in forward
+    loss = F.cross_entropy(logits.float().view(-1, logits.size(-1)), targets.reshape(-1))
+                           ^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 6.14 GiB. GPU 0 has a total capacity of 39.49 GiB of which 5.12 GiB is free. Including non-PyTorch memory, this process has 34.36 GiB memory in use. Of the allocated memory 33.79 GiB is allocated by PyTorch, and 79.35 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

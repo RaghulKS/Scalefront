@@ -1,0 +1,82 @@
+{
+ "status": "ok",
+ "run_name": "cpu_fp32/rep0",
+ "strategy": "single",
+ "precision": "fp32",
+ "world_size": 1,
+ "num_nodes": 1,
+ "backend": null,
+ "device": "cpu",
+ "n_params": 172352,
+ "flops_per_token": 935808.0,
+ "peak_tflops_per_device": null,
+ "global_batch_samples": 32,
+ "global_batch_tokens": 2048,
+ "micro_batch_size": 32,
+ "grad_accum_steps": 1,
+ "seq_len": 64,
+ "activation_checkpointing": false,
+ "compile": false,
+ "steps": 100,
+ "tokens_seen": 204800,
+ "final_train_loss": 2.4150073528289795,
+ "final_val_loss": null,
+ "tokens_per_s": {
+  "n": 9,
+  "median": 129770.28895639935,
+  "mean": 129746.43075825644,
+  "min": 123625.50888601091,
+  "max": 135656.32089044288,
+  "p25": 126420.36393563598,
+  "p75": 133380.15415280007,
+  "stdev": 4034.0374143382473
+ },
+ "step_time_s": {
+  "n": 9,
+  "median": 0.01578173260204494,
+  "mean": 0.01579823014326394,
+  "min": 0.01509697437286377,
+  "max": 0.016566160321235656,
+  "p25": 0.015354666905477644,
+  "p75": 0.016200425359420477,
+  "stdev": 0.0004920948833591732
+ },
+ "peak_mem_allocated_gib": 0.0,
+ "peak_mem_reserved_gib": 0.0,
+ "mfu_est": {
+  "n": 0
+ },
+ "phases_s_per_step": {
+  "data_wait_host": {
+   "n": 9,
+   "median": 0.0010185773018747569,
+   "mean": 0.001052574295964506,
+   "min": 0.0010172180365771056,
+   "max": 0.0011871685273945332,
+   "p25": 0.0010174725437536837,
+   "p75": 0.0010864970507100224,
+   "stdev": 6.418822078671748e-05
+  }
+ },
+ "train_time_s": 1.8592906570993364,
+ "target_val_loss": null,
+ "target_hit": null,
+ "resumed_from": null,
+ "meta": {
+  "hostname": "gpuk003.amarel.rutgers.edu",
+  "python": "3.11.18",
+  "platform": "Linux-5.14.0-570.134.1.el9_6.x86_64-x86_64-with-glibc2.34",
+  "torch": "2.15.0+cu132",
+  "cuda_runtime": "13.2",
+  "git_sha": null,
+  "git_dirty": false,
+  "slurm_job_id": "64909175",
+  "slurm_nodelist": "gpuk003",
+  "cpu_count": 32,
+  "gpus": [
+   "NVIDIA A100-PCIE-40GB"
+  ],
+  "nccl": "2.30.7",
+  "driver": "580.126.09"
+ }
+}

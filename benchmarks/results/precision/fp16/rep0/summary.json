@@ -1,0 +1,90 @@
+{
+ "status": "ok",
+ "run_name": "fp16/rep0",
+ "strategy": "single",
+ "precision": "fp16",
+ "world_size": 1,
+ "num_nodes": 1,
+ "backend": null,
+ "device": "NVIDIA A100-PCIE-40GB",
+ "n_params": 305431552,
+ "flops_per_token": 1724848128.0,
+ "peak_tflops_per_device": 312.0,
+ "global_batch_samples": 8,
+ "global_batch_tokens": 8192,
+ "micro_batch_size": 8,
+ "grad_accum_steps": 1,
+ "seq_len": 1024,
+ "activation_checkpointing": false,
+ "compile": false,
+ "steps": 60,
+ "tokens_seen": 491520,
+ "final_train_loss": 10.78437614440918,
+ "final_val_loss": null,
+ "tokens_per_s": {
+  "n": 4,
+  "median": 48354.03919898415,
+  "mean": 48355.43630331473,
+  "min": 48311.95892632971,
+  "max": 48401.707888960904,
+  "p25": 48316.41462247749,
+  "p75": 48395.85508848255,
+  "stdev": 41.681719426364864
+ },
+ "step_time_s": {
+  "n": 4,
+  "median": 0.16941712000407277,
+  "mean": 0.16941227690549568,
+  "min": 0.169250226020813,
+  "max": 0.16956464159302415,
+  "p25": 0.16927070189267399,
+  "p75": 0.16954900881974028,
+  "stdev": 0.00014602416146857587
+ },
+ "peak_mem_allocated_gib": 16.58477258682251,
+ "peak_mem_reserved_gib": 17.708984375,
+ "mfu_est": {
+  "n": 4,
+  "median": 0.2673185063897642,
+  "mean": 0.26732623008460143,
+  "min": 0.26708587151952784,
+  "max": 0.2675820360393495,
+  "p25": 0.2671105042091414,
+  "p75": 0.2675496796548987,
+  "stdev": 0.00023043152475764577
+ },
+ "phases_s_per_step": {
+  "data_wait_host": {
+   "n": 4,
+   "median": 6.574541330337525e-05,
+   "mean": 6.565046496689319e-05,
+   "min": 5.6896451860666274e-05,
+   "max": 7.421458140015602e-05,
+   "p25": 5.907006561756134e-05,
+   "p75": 7.213591597974301e-05,
+   "stdev": 7.0720720816534955e-06
+  }
+ },
+ "train_time_s": 11.006692742463201,
+ "target_val_loss": null,
+ "target_hit": null,
+ "resumed_from": null,
+ "meta": {
+  "hostname": "gpuk001.amarel.rutgers.edu",
+  "python": "3.11.18",
+  "platform": "Linux-5.14.0-570.134.1.el9_6.x86_64-x86_64-with-glibc2.34",
+  "torch": "2.15.0+cu132",
+  "cuda_runtime": "13.2",
+  "git_sha": "0d4f3188324c83ebf9e6acf96a9c6d64d0141f9b",
+  "git_dirty": false,
+  "source_tree": "clean",
+  "slurm_job_id": "64909031",
+  "slurm_nodelist": "gpuk001",
+  "cpu_count": 32,
+  "gpus": [
+   "NVIDIA A100-PCIE-40GB"
+  ],
+  "nccl": "2.30.7",
+  "driver": "580.126.09"
+ }
+}

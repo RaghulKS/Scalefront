@@ -1,0 +1,83 @@
+{
+ "status": "ok",
+ "run_name": "cpu_fp32/rep2",
+ "strategy": "single",
+ "precision": "fp32",
+ "world_size": 1,
+ "num_nodes": 1,
+ "backend": null,
+ "device": "cpu",
+ "n_params": 172352,
+ "flops_per_token": 935808.0,
+ "peak_tflops_per_device": null,
+ "global_batch_samples": 32,
+ "global_batch_tokens": 2048,
+ "micro_batch_size": 32,
+ "grad_accum_steps": 1,
+ "seq_len": 64,
+ "activation_checkpointing": false,
+ "compile": false,
+ "steps": 100,
+ "tokens_seen": 204800,
+ "final_train_loss": 2.4150073528289795,
+ "final_val_loss": null,
+ "tokens_per_s": {
+  "n": 9,
+  "median": 125430.97901269016,
+  "mean": 126393.83856652351,
+  "min": 123901.48741159691,
+  "max": 131196.6031066019,
+  "p25": 124466.75584355243,
+  "p75": 128244.96906165645,
+  "stdev": 2525.422110754398
+ },
+ "step_time_s": {
+  "n": 9,
+  "median": 0.01632770481519401,
+  "mean": 0.016208980351479517,
+  "min": 0.015610160259529948,
+  "max": 0.016529260808601974,
+  "p25": 0.01597116026096046,
+  "p75": 0.01645423478912562,
+  "stdev": 0.0003186580835795127
+ },
+ "peak_mem_allocated_gib": 0.0,
+ "peak_mem_reserved_gib": 0.0,
+ "mfu_est": {
+  "n": 0
+ },
+ "phases_s_per_step": {
+  "data_wait_host": {
+   "n": 9,
+   "median": 0.001054332312196493,
+   "mean": 0.0010646153396616379,
+   "min": 0.0010497739072889089,
+   "max": 0.0011454930063337088,
+   "p25": 0.001051962748169899,
+   "p75": 0.001060220319777727,
+   "stdev": 3.0606116280926766e-05
+  }
+ },
+ "train_time_s": 1.8348623905330896,
+ "target_val_loss": null,
+ "target_hit": null,
+ "resumed_from": null,
+ "meta": {
+  "hostname": "gpuk003.amarel.rutgers.edu",
+  "python": "3.11.18",
+  "platform": "Linux-5.14.0-570.134.1.el9_6.x86_64-x86_64-with-glibc2.34",
+  "torch": "2.15.0+cu132",
+  "cuda_runtime": "13.2",
+  "git_sha": "0d4f3188324c83ebf9e6acf96a9c6d64d0141f9b",
+  "git_dirty": false,
+  "source_tree": "clean",
+  "slurm_job_id": "64909175",
+  "slurm_nodelist": "gpuk003",
+  "cpu_count": 32,
+  "gpus": [
+   "NVIDIA A100-PCIE-40GB"
+  ],
+  "nccl": "2.30.7",
+  "driver": "580.126.09"
+ }
+}
