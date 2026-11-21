@@ -125,6 +125,20 @@ def test_benchmark_suite_end_to_end(tmp_path):
         and "mini_throughput.png" in text
         and (tmp_path / "report" / "mini_throughput.png").exists()
     )
+    md = (tmp_path / "report" / "results.md").read_text()
+    assert "## mini" in md and "| broken | 1 | 0/2 | failed,failed |" in md
+
+
+def test_report_recovery_table(tmp_path):
+    rec = tmp_path / "results" / "recovery"
+    rec.mkdir(parents=True)
+    d = {"strategy": "fsdp", "nproc": 4, "checkpoint_bytes": 3 * 2**30, "checkpoint_write_s": [3.0, 1.0, 2.0]}
+    d |= {"checkpoint_read_s": 1.5, "lost_steps": 20, "max_abs_weight_diff": 0.0, "bitwise_identical": True}
+    d |= {"auto_restart_ok": True, "auto_restart_overhead_s": 42.0}
+    (rec / "fsdp_medium_4gpu.json").write_text(json.dumps(d))
+    build_report(tmp_path / "results", tmp_path / "rep")
+    md = (tmp_path / "rep" / "results.md").read_text()
+    assert "| fsdp | 4 | 3,072 | 2.00 | 1.50 | 20 | 0.00e+00 | True | True | 42.0 |" in md
 
 
 def test_variant_command_uses_torchrun_for_multiproc(tmp_path):
