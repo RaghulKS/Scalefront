@@ -13,7 +13,7 @@ Read `docs/progress.md` first: it is the source of truth for status, validation 
 
 ## Commands
 - Windows dev venv: `.venv/Scripts/python -m pytest -q` (distributed tests auto-skip on Windows).
-- Linux/WSL: `python -m pytest -q` (includes torchrun gloo tests). `GLOO_SOCKET_IFNAME=lo` is set by tests.
+- Linux/WSL: `python -m pytest -q` (includes torchrun gloo tests).
 - Lint/type: `ruff check src tests && mypy`.
 
 ## Rules

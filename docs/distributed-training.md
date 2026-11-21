@@ -87,11 +87,18 @@ with micro-batch W·B. Therefore final weights must agree up to floating-point r
 
 | Test | Compares | Tolerance |
 |---|---|---|
-| `test_two_rank_matches_single_process[ddp/fsdp]` | 2-rank gloo vs 1 process, weights + logged loss | 1e-5 |
-| `test_accumulation_with_sync_suppression[ddp/fsdp]` | 2 ranks × 2 accum (sync suppressed) vs 1 process | 1e-5 |
-| `test_four_ranks_fsdp` | 4-rank FSDP vs 1 process | 1e-5 |
-| `test_grad_accumulation_equals_large_batch` | accum 4 × 2 vs 1 × 8 | 2e-5 |
-| `test_nccl_two_gpu_matches_single_gpu[ddp/fsdp]` | 2 GPUs NCCL vs 1 GPU | 1e-4 |
+| `test_two_rank_matches_single_process[ddp/fsdp]` | 2-rank gloo vs 1 process, weights + logged loss | 1e-4 |
+| `test_accumulation_with_sync_suppression[ddp/fsdp]` | 2 ranks × 2 accum (sync suppressed) vs 1 process | 1e-4 |
+| `test_four_ranks_fsdp` | 4-rank FSDP vs 1 process | 1e-4 |
+| `test_grad_accumulation_equals_large_batch` | accum 4 × 2 vs 1 × 8 | 1e-4 |
+| `test_fsdp_checkpoint_resumes_under_ddp_and_single` | FSDP checkpoint resumed as DDP and single | 1e-4 |
+| `test_worker_crash_then_resume_matches_reference` | crash at step k + resume vs uninterrupted | 1e-6 |
+| `test_nccl_two_gpu_matches_single_gpu[ddp/fsdp]` | 2 GPUs NCCL vs 1 GPU (A100) | 1e-4 |
+
+Weights are compared after 12 AdamW steps at lr 3e-3. The 1e-4 tolerance is 30× below one step's update
+size: Adam normalizes each update by the gradient's running RMS, so reduction-order noise in near-zero
+gradient elements is amplified ([debugging log, case 3](progress.md#debugging-log-real-issues-found-during-development)).
+A wrong or missing all-reduce produces lr-sized errors across many elements.
 
 If the sampler duplicated or skipped samples across ranks, or gradient synchronization were wrong (e.g.
 a missing all-reduce under `no_sync`), these comparisons would fail.
@@ -120,5 +127,6 @@ never duplicated ([ADR 0004](decisions/0004-slurm-launch.md)).
   restarts the whole group and workers resume from the latest checkpoint.
 - A rank that hangs makes peers block in the next collective until `dist_timeout_s`, after which the
   NCCL watchdog aborts. `scalefront slurm diagnose` recognizes these log signatures.
-- Pin socket interfaces on multi-homed hosts: `GLOO_SOCKET_IFNAME` / `NCCL_SOCKET_IFNAME`
-  ([debugging log, case 1](progress.md#debugging-log-real-issues-found-during-development)).
+- On multi-homed hosts, pin socket interfaces with `GLOO_SOCKET_IFNAME` / `NCCL_SOCKET_IFNAME`. Note that a
+  `Connection refused` after a torchrun restart was *not* an interface problem here, even though pinning
+  appeared to fix it once ([debugging log, case 1](progress.md#debugging-log-real-issues-found-during-development)).
