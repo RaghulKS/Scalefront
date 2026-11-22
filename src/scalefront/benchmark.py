@@ -69,7 +69,7 @@ def variant_command(suite: dict[str, Any], v: dict[str, Any], out_dir: Path, rep
 
 def _kill_group(proc: subprocess.Popen) -> None:
     try:
-        os.killpg(proc.pid, signal.SIGKILL)  # type: ignore[attr-defined]
+        os.killpg(proc.pid, signal.SIGKILL)  # type: ignore[attr-defined,unused-ignore]  # absent on Windows
     except (AttributeError, ProcessLookupError):  # Windows / already gone
         proc.kill()
     proc.wait()
