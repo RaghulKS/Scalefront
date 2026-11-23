@@ -1,0 +1,8 @@
+[scalefront] ddp world=1 nodes=1 backend=nccl device=cuda:0 precision=bf16 params=305.43M global_batch=32x1024 tokens
+step     10 | loss 11.0045 | lr 3.00e-04 | gnorm 2.507 | 47,018 tok/s | 696.9 ms/step | peak 18.85 GiB
+step     20 | loss 10.9445 | lr 2.74e-04 | gnorm 12.121 | 49,848 tok/s | 657.4 ms/step | peak 18.85 GiB
+step     30 | loss 10.7138 | lr 2.07e-04 | gnorm 1.508 | 49,818 tok/s | 657.8 ms/step | peak 18.85 GiB
+step     40 | loss 10.3659 | lr 1.23e-04 | gnorm 1.214 | 49,752 tok/s | 658.6 ms/step | peak 18.85 GiB
+step     50 | loss 10.1071 | lr 5.58e-05 | gnorm 0.842 | 49,630 tok/s | 660.2 ms/step | peak 18.85 GiB
+step     60 | loss 9.9690 | lr 3.00e-05 | gnorm 0.730 | 49,530 tok/s | 661.6 ms/step | peak 18.85 GiB
+[done] steps=60 final_loss=9.968972206115723 val=None median_tok/s=49691.03877939095
