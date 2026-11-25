@@ -66,19 +66,26 @@ def single_ref(tmp: Path, micro: int, *ov: str):
     return cfg, final_weights(tmp / "ck_single", cfg)
 
 
-def losses(tmp: Path, name: str) -> list[float]:
-    lines = (tmp / name / "metrics.jsonl").read_text().splitlines()
-    return [json.loads(x)["loss"] for x in lines if json.loads(x)["kind"] == "train"]
+def losses(tmp: Path, name: str, kind: str = "train", key: str = "loss") -> list[float]:
+    rows = [json.loads(x) for x in (tmp / name / "metrics.jsonl").read_text().splitlines()]
+    return [r[key] for r in rows if r["kind"] == kind]
 
 
 @pytest.mark.parametrize("strategy", ["ddp", "fsdp"])
 def test_two_rank_matches_single_process(tmp_path, strategy):
-    cfg, ref = single_ref(tmp_path, 8)
-    launch(tmp_path, strategy, 2, f"strategy={strategy}", "micro_batch_size=4", "eval_interval=6")
+    cfg, ref = single_ref(tmp_path, 8, "eval_interval=6", "eval_batches=4")
+    # same 32 validation sequences: 8 batches x 4 split over 2 ranks vs 4 batches x 8 in one process
+    ov = (f"strategy={strategy}", "micro_batch_size=4", "eval_interval=6", "eval_batches=8")
+    launch(tmp_path, strategy, 2, *ov)
     assert_state_close(final_weights(tmp_path / f"ck_{strategy}", cfg), ref, atol=1e-4)
     # globally aggregated (all-reduced) training loss equals the single-process loss on the same batch
     for a, b in zip(losses(tmp_path, strategy), losses(tmp_path, "single"), strict=True):
         assert a == pytest.approx(b, abs=1e-5)
+    val, val_ref = (
+        losses(tmp_path, strategy, "eval", "val_loss"),
+        losses(tmp_path, "single", "eval", "val_loss"),
+    )
+    assert len(val) == 2 and val == pytest.approx(val_ref, abs=1e-4)
 
 
 @pytest.mark.parametrize("strategy", ["ddp", "fsdp"])

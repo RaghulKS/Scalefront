@@ -155,13 +155,11 @@ def test_device_mismatch_rejected(tmp_path):
         Trainer(tiny_cfg(tmp_path, "device=cuda"), DistEnv())
 
 
-def test_zero_validation_batches_rejected(tmp_path):
-    from scalefront.config import ConfigError
-
-    with pytest.raises(ConfigError, match="validation set too small"):
-        run_single(
-            tiny_cfg(tmp_path, "data.synthetic_val_samples=4", "micro_batch_size=8", "eval_interval=4")
-        )
+def test_partial_validation_batch_is_evaluated(tmp_path):
+    # 4 validation sequences with micro-batch 8: evaluated as one partial batch (previously: zero batches)
+    cfg = tiny_cfg(tmp_path, "data.synthetic_val_samples=4", "micro_batch_size=8", "eval_interval=4")
+    t, _ = run_single(cfg)
+    assert 0 < t.evaluate() < 20
 
 
 def test_auto_resume_falls_back_past_corrupt_checkpoint(tmp_path):

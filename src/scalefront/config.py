@@ -112,7 +112,7 @@ class TrainConfig:
 
     # evaluation / logging / instrumentation
     eval_interval: int = 50
-    eval_batches: int = 8
+    eval_batches: int = 8  # validation set = first eval_batches x micro_batch_size sequences (any world size)
     target_val_loss: float = 0.0  # >0: record time/tokens/steps to first reach this val loss
     log_interval: int = 10
     warmup_log_intervals: int = 1  # first N log intervals excluded from throughput summary

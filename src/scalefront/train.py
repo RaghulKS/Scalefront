@@ -133,12 +133,12 @@ class Trainer:
 
         train_ds, val_ds = build_datasets(cfg)
         self.stream = TrainStream(train_ds, cfg, env.rank, env.world_size, self.dev)
-        self.val_loader = eval_batches(val_ds, cfg, env.rank, env.world_size)
-        if cfg.eval_interval and len(self.val_loader) == 0:
+        if cfg.eval_interval and len(val_ds) < env.world_size:  # type: ignore[arg-type]
             raise ConfigError(
-                f"validation set too small: {len(val_ds)} samples < world_size x micro_batch_size "  # type: ignore[arg-type]
-                f"({env.world_size} x {cfg.micro_batch_size}); enlarge it or set eval_interval=0"
+                f"validation set too small: {len(val_ds)} samples < world_size {env.world_size}; "  # type: ignore[arg-type]
+                "enlarge it or set eval_interval=0"
             )
+        self.val_loader = eval_batches(val_ds, cfg, env.rank, env.world_size)
         self._last_saved_step = -1
         self.batch = effective_batch(cfg, env.world_size)
         self.step, self.tokens_seen = 0, 0
@@ -223,17 +223,16 @@ class Trainer:
     @torch.no_grad()
     def evaluate(self) -> float:
         self.model.eval()
-        total = torch.zeros((), device=self.dev)
-        n = min(self.cfg.eval_batches, len(self.val_loader))
-        for i, b in enumerate(self.val_loader):
-            if i >= n:
-                break
+        total = torch.zeros(2, device=self.dev)  # [sum of per-sequence mean loss, sequences]
+        for b in self.val_loader:
             b = b.to(self.dev, non_blocking=self.stream.non_blocking)
             with self.autocast():
                 _, loss = self.model(b[:, :-1], b[:, 1:])
-            total += loss.float()
+            total[0] += loss.float() * len(b)
+            total[1] += len(b)
         self.model.train()
-        return all_reduce(total / max(n, 1), self.env).item()
+        total = all_reduce(total, self.env, op="sum")
+        return (total[0] / total[1]).item()
 
     def maybe_fail(self) -> None:
         c = self.cfg

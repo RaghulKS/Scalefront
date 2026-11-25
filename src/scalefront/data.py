@@ -98,7 +98,7 @@ def build_datasets(cfg: TrainConfig) -> tuple[Dataset, Dataset]:
     return TokenBlocks(root / "train.bin", m.seq_len), TokenBlocks(root / "val.bin", m.seq_len)
 
 
-def make_loader(ds: Dataset, sampler: Sampler, cfg: TrainConfig) -> DataLoader:
+def make_loader(ds: Dataset, sampler: Sampler, cfg: TrainConfig, drop_last: bool = True) -> DataLoader:
     d = cfg.data
     kw: dict[str, Any] = {}
     if d.num_workers > 0:
@@ -107,7 +107,7 @@ def make_loader(ds: Dataset, sampler: Sampler, cfg: TrainConfig) -> DataLoader:
         ds,
         batch_size=cfg.micro_batch_size,
         sampler=sampler,
-        drop_last=True,
+        drop_last=drop_last,
         num_workers=d.num_workers,
         pin_memory=d.pin_memory,
         **kw,
@@ -195,8 +195,15 @@ class TrainStream:
 
 
 def eval_batches(ds: Dataset, cfg: TrainConfig, rank: int, world: int) -> DataLoader:
-    sampler = ResumableDistributedSampler(len(ds), rank, world, cfg.seed, shuffle=False)  # type: ignore[arg-type]
-    return make_loader(ds, sampler, cfg)
+    """The first eval_batches x micro_batch_size validation sequences, strided over ranks.
+
+    The set is fixed by the config, not by the world size, so validation loss is comparable between runs
+    on different GPU counts (rounded down to a multiple of world so every rank runs the same number of
+    forwards, which FSDP's collectives require).
+    """
+    n = min(len(ds), max(world, cfg.eval_batches * cfg.micro_batch_size))  # type: ignore[arg-type]
+    sampler = ResumableDistributedSampler(n, rank, world, cfg.seed, shuffle=False)
+    return make_loader(ds, sampler, cfg, drop_last=False)
 
 
 # ---------------------------------------------------------------- dataset preparation
