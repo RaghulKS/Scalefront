@@ -1,0 +1,8 @@
+[scalefront] fsdp world=1 nodes=1 backend=nccl device=cuda:0 precision=bf16 params=305.43M global_batch=8x1024 tokens
+step     10 | loss 11.0209 | lr 3.00e-04 | gnorm 6.172 | 31,430 tok/s | 260.6 ms/step | peak 15.55 GiB
+step     20 | loss 11.0007 | lr 2.74e-04 | gnorm 3.941 | 48,523 tok/s | 168.8 ms/step | peak 15.55 GiB
+step     30 | loss 10.9582 | lr 2.07e-04 | gnorm 15.878 | 48,455 tok/s | 169.1 ms/step | peak 15.55 GiB
+step     40 | loss 10.9807 | lr 1.23e-04 | gnorm 9.881 | 48,413 tok/s | 169.2 ms/step | peak 15.55 GiB
+step     50 | loss 10.9269 | lr 5.58e-05 | gnorm 5.483 | 48,363 tok/s | 169.4 ms/step | peak 15.55 GiB
+step     60 | loss 10.8743 | lr 3.00e-05 | gnorm 10.332 | 48,370 tok/s | 169.4 ms/step | peak 15.55 GiB
+[done] steps=60 final_loss=10.874323844909668 val=None median_tok/s=48391.22467712252
