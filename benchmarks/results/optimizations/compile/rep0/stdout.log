@@ -1,0 +1,10 @@
+[scalefront] single world=1 nodes=1 backend=None device=cuda:0 precision=bf16 params=305.43M global_batch=8x1024 tokens
+/scratch/$USER/scalefront/.venv/lib/python3.11/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+step     10 | loss 11.0206 | lr 3.00e-04 | gnorm 6.120 | 1,735 tok/s | 4722.7 ms/step | peak 14.40 GiB
+step     20 | loss 10.9977 | lr 2.74e-04 | gnorm 4.836 | 68,702 tok/s | 119.2 ms/step | peak 14.40 GiB
+step     30 | loss 10.9491 | lr 2.07e-04 | gnorm 6.235 | 68,780 tok/s | 119.1 ms/step | peak 14.40 GiB
+step     40 | loss 10.9572 | lr 1.23e-04 | gnorm 2.817 | 68,674 tok/s | 119.3 ms/step | peak 14.40 GiB
+step     50 | loss 10.8949 | lr 5.58e-05 | gnorm 1.927 | 68,645 tok/s | 119.3 ms/step | peak 14.40 GiB
+step     60 | loss 10.8391 | lr 3.00e-05 | gnorm 6.973 | 68,571 tok/s | 119.5 ms/step | peak 14.40 GiB
+[done] steps=60 final_loss=10.839140892028809 val=None median_tok/s=68659.59241156066

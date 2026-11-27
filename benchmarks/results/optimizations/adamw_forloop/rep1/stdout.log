@@ -1,0 +1,8 @@
+[scalefront] single world=1 nodes=1 backend=None device=cuda:0 precision=bf16 params=305.43M global_batch=8x1024 tokens
+step     10 | loss 11.0207 | lr 3.00e-04 | gnorm 6.158 | 37,556 tok/s | 218.1 ms/step | peak 16.58 GiB
+step     20 | loss 11.0005 | lr 2.74e-04 | gnorm 4.788 | 46,246 tok/s | 177.1 ms/step | peak 16.58 GiB
+step     30 | loss 10.9532 | lr 2.07e-04 | gnorm 9.149 | 46,303 tok/s | 176.9 ms/step | peak 16.58 GiB
+step     40 | loss 10.9554 | lr 1.23e-04 | gnorm 3.288 | 46,281 tok/s | 177.0 ms/step | peak 16.58 GiB
+step     50 | loss 10.8973 | lr 5.58e-05 | gnorm 6.705 | 46,221 tok/s | 177.2 ms/step | peak 16.58 GiB
+step     60 | loss 10.8343 | lr 3.00e-05 | gnorm 7.642 | 46,238 tok/s | 177.2 ms/step | peak 16.58 GiB
+[done] steps=60 final_loss=10.834341049194336 val=None median_tok/s=46259.578233392516

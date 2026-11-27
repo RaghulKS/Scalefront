@@ -1,0 +1,12 @@
+
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+[scalefront] fsdp world=4 nodes=1 backend=nccl device=cuda:0 precision=bf16 params=1420.40M global_batch=16x1024 tokens
+step     10 | loss 11.1834 | lr 3.00e-04 | gnorm 8.621 | 20,682 tok/s | 792.2 ms/step | peak 7.62 GiB
+step     20 | loss 11.1038 | lr 2.74e-04 | gnorm 3.921 | 24,099 tok/s | 679.9 ms/step | peak 7.62 GiB
+step     30 | loss 10.9998 | lr 2.07e-04 | gnorm 686.748 | 24,113 tok/s | 679.5 ms/step | peak 7.62 GiB
+step     40 | loss 10.9131 | lr 1.23e-04 | gnorm 0.397 | 24,004 tok/s | 682.5 ms/step | peak 7.62 GiB
+step     50 | loss 10.7306 | lr 5.58e-05 | gnorm 0.550 | 24,153 tok/s | 678.4 ms/step | peak 7.62 GiB
+step     60 | loss 10.6926 | lr 3.00e-05 | gnorm 0.407 | 24,075 tok/s | 680.5 ms/step | peak 7.62 GiB
+[done] steps=60 final_loss=10.69259262084961 val=None median_tok/s=24094.097660632295
