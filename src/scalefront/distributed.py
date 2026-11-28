@@ -140,12 +140,19 @@ def wrap_model(model: nn.Module, cfg: TrainConfig, env: DistEnv) -> nn.Module:
         from torch.nn.parallel import DistributedDataParallel as DDP
 
         model = model.to(env.device)
-        return DDP(
+        ddp = DDP(
             model,
             device_ids=[env.device.index] if env.device.type == "cuda" else None,
             bucket_cap_mb=cfg.ddp_bucket_cap_mb,
             gradient_as_bucket_view=True,
         )
+        if cfg.ddp_bf16_grad_comm:
+            if env.backend != "nccl":
+                raise ConfigError("ddp_bf16_grad_comm needs the NCCL backend")
+            from torch.distributed.algorithms.ddp_comm_hooks.default_hooks import bf16_compress_hook
+
+            ddp.register_comm_hook(None, bf16_compress_hook)
+        return ddp
     # FSDP2: shard each Transformer block as its own unit (one all-gather / reduce-scatter per block),
     # then the root (embedding, final norm, LM head). Params are DTensors sharded on dim 0.
     from torch.distributed.device_mesh import init_device_mesh

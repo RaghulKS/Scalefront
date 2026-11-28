@@ -9,3 +9,4 @@ variants:
   - {name: bf16_ac_1gpu, set: [precision=bf16, activation_checkpointing=true]}
   - {name: bf16_ddp_4gpu, nproc: 4, set: [strategy=ddp, grad_accum_steps=1]}
   - {name: bf16_fsdp_4gpu, nproc: 4, set: [strategy=fsdp, grad_accum_steps=1]}
+  - {name: bf16_ddp_4gpu_bf16comm, nproc: 4, set: [strategy=ddp, grad_accum_steps=1, ddp_bf16_grad_comm=true]}

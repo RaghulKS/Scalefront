@@ -34,6 +34,7 @@ def test_preset_with_override(tmp_path):
         ("warmup_steps=500", "warmup_steps"),
         ("checkpoint.interval=5", "checkpoint.dir"),
         ("device=cpu", None),
+        ("ddp_bf16_grad_comm=true", "ddp_bf16_grad_comm"),
     ],
 )
 def test_validation(override, msg):

@@ -106,6 +106,7 @@ class TrainConfig:
     # distributed knobs
     ddp_bucket_cap_mb: int = 25
     ddp_no_sync_accum: bool = True  # skip gradient all-reduce on non-final micro-steps
+    ddp_bf16_grad_comm: bool = False  # all-reduce gradients in bf16 (halves bytes; lossy)
     fsdp_reshard_after_forward: bool = True
     fsdp_sync_grads_during_accum: bool = False  # True = reduce-scatter every micro-step (less memory)
     fsdp_explicit_prefetch: int = 0  # 0 = FSDP2 implicit prefetch; N = explicitly prefetch N blocks
@@ -239,6 +240,8 @@ def validate(cfg: TrainConfig) -> None:
         errs.append("fp16 + fsdp is unsupported (needs a sharded grad scaler); use bf16")
     if cfg.device == "cpu" and cfg.backend == "nccl":
         errs.append("backend nccl requires CUDA devices")
+    if cfg.ddp_bf16_grad_comm and (cfg.strategy != "ddp" or cfg.device == "cpu" or cfg.backend == "gloo"):
+        errs.append("ddp_bf16_grad_comm needs strategy=ddp on CUDA/NCCL")
     if cfg.device == "cpu" and (d.cuda_prefetch or d.pin_memory):
         errs.append("pin_memory/cuda_prefetch are CUDA-only")
     if cfg.checkpoint.interval and not cfg.checkpoint.dir:

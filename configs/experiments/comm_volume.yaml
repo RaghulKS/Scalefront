@@ -1,0 +1,15 @@
+# Experiment F2: attack DDP's gradient-communication cost on PCIe (4 GPUs, medium, same per-GPU micro-batch).
+# Halve the bytes (bf16 all-reduce hook) or amortize them (accumulation with sync suppression), and check
+# what sync suppression itself is worth for DDP and FSDP. accum variants quadruple the global batch, so
+# compare tokens/s, not steps/s.
+name: comm_volume
+base: configs/training/bench_medium.yaml
+repeats: 3
+set: [micro_batch_size=8]
+variants:
+  - {name: ddp4, nproc: 4, set: [strategy=ddp]}
+  - {name: ddp4_bf16comm, nproc: 4, set: [strategy=ddp, ddp_bf16_grad_comm=true]}
+  - {name: ddp4_accum4, nproc: 4, set: [strategy=ddp, grad_accum_steps=4]}
+  - {name: ddp4_accum4_sync_every_micro, nproc: 4, set: [strategy=ddp, grad_accum_steps=4, ddp_no_sync_accum=false]}
+  - {name: fsdp4_accum4, nproc: 4, set: [strategy=fsdp, grad_accum_steps=4]}
+  - {name: fsdp4_accum4_sync_every_micro, nproc: 4, set: [strategy=fsdp, grad_accum_steps=4, fsdp_sync_grads_during_accum=true]}
