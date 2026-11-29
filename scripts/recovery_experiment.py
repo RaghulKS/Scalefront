@@ -66,6 +66,7 @@ def main() -> None:
     ap.add_argument("--fail-at", type=int, default=100)
     ap.add_argument("--work", default="/tmp/sf_recovery")
     ap.add_argument("--out", default="benchmarks/results/recovery")
+    ap.add_argument("--set", nargs="*", default=[], help="extra overrides, e.g. device=cpu")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -83,6 +84,7 @@ def main() -> None:
             "micro_batch_size=4",
             "checkpoint.keep_last=10",
             "checkpoint.verify_checksums=true",
+            *a.set,
         ]
         res: dict = {
             "strategy": strategy,
@@ -136,17 +138,30 @@ def main() -> None:
         res["checkpoint_read_s"] = r_ev["read_s"]
         res["resume_wall_s"] = t_res
         res["rng_restored"] = r_ev["rng_restored"]
+        # (3b) noise floor: a second uninterrupted run. GPU kernels with atomics (attention/embedding
+        # backward) are not bitwise reproducible, so recovery is judged against run-to-run variation.
+        rc, _, _ = launch(
+            a.nproc,
+            [*base, "run_name=ref2", f"checkpoint.dir={work}/ck_ref2", f"checkpoint.interval={a.steps}"],
+            work / "ref2.log",
+        )
+        assert rc == 0, (work / "ref2.log").read_text()[-3000:]
         cfg = load_config("configs/training/bench_medium.yaml", [f"model.preset={a.model}"])
-        w_ref = load_model_weights(list_checkpoints(work / "ck_ref")[-1], Transformer(cfg.model)).state_dict()
-        w_rec = load_model_weights(
-            list_checkpoints(work / "ck_crash")[-1], Transformer(cfg.model)
-        ).state_dict()
-        diffs = [(w_ref[k].float() - w_rec[k].float()).abs().max().item() for k in w_ref]
-        res["max_abs_weight_diff"] = max(diffs)
+
+        def weights(ck: str, work: Path = work, cfg=cfg) -> dict[str, torch.Tensor]:
+            return load_model_weights(list_checkpoints(work / ck)[-1], Transformer(cfg.model)).state_dict()
+
+        def max_diff(x: dict[str, torch.Tensor], y: dict[str, torch.Tensor]) -> float:
+            return max((x[k].float() - y[k].float()).abs().max().item() for k in x)
+
+        w_ref, w_rec, w_ref2 = weights("ck_ref"), weights("ck_crash"), weights("ck_ref2")
+        res["max_abs_weight_diff"] = max_diff(w_ref, w_rec)
+        res["noise_floor_max_abs_weight_diff"] = max_diff(w_ref, w_ref2)
         res["bitwise_identical"] = all(torch.equal(w_ref[k], w_rec[k]) for k in w_ref)
-        loss_ref = events(work / "ref", "train")[-1]["loss"]
-        loss_rec = events(work / "resume", "train")[-1]["loss"]
-        res["final_loss_reference"], res["final_loss_recovered"] = loss_ref, loss_rec
+        res["reference_runs_bitwise_identical"] = all(torch.equal(w_ref[k], w_ref2[k]) for k in w_ref)
+        res["final_loss_reference"] = events(work / "ref", "train")[-1]["loss"]
+        res["final_loss_reference_rerun"] = events(work / "ref2", "train")[-1]["loss"]
+        res["final_loss_recovered"] = events(work / "resume", "train")[-1]["loss"]
         # (4) automatic restart under torchrun --max-restarts=1
         rc, t_auto, txt = launch(
             a.nproc,

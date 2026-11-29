@@ -244,6 +244,10 @@ def _fmt(x: Any, nd: int = 1) -> str:
     return "-" if x is None else (f"{x:,.{nd}f}" if isinstance(x, float) else str(x))
 
 
+def _sci(x: Any) -> str:
+    return "-" if x is None else f"{x:.2e}"
+
+
 HEAD = [
     "variant",
     "GPUs",
@@ -305,7 +309,7 @@ def build_report(results: str | Path, out: str | Path) -> Path:
     rec = [json.loads(f.read_text()) for f in sorted((results / "recovery").glob("*.json"))]
     if rec:
         rhead = ["strategy", "GPUs", "ckpt MiB", "write s (median)", "read s", "lost steps", "max |dw|"]
-        rhead += ["bitwise", "auto-restart ok", "auto-restart overhead s"]
+        rhead += ["max |dw| rerun (noise)", "bitwise", "auto-restart ok", "auto-restart overhead s"]
         rrows = [
             [
                 d["strategy"],
@@ -315,6 +319,7 @@ def build_report(results: str | Path, out: str | Path) -> Path:
                 _fmt(d["checkpoint_read_s"], 2),
                 d["lost_steps"],
                 f"{d['max_abs_weight_diff']:.2e}",
+                _sci(d.get("noise_floor_max_abs_weight_diff")),
                 d["bitwise_identical"],
                 d["auto_restart_ok"],
                 _fmt(d["auto_restart_overhead_s"], 1),

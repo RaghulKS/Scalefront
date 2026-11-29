@@ -138,7 +138,7 @@ def test_report_recovery_table(tmp_path):
     (rec / "fsdp_medium_4gpu.json").write_text(json.dumps(d))
     build_report(tmp_path / "results", tmp_path / "rep")
     md = (tmp_path / "rep" / "results.md").read_text()
-    assert "| fsdp | 4 | 3,072 | 2.00 | 1.50 | 20 | 0.00e+00 | True | True | 42.0 |" in md
+    assert "| fsdp | 4 | 3,072 | 2.00 | 1.50 | 20 | 0.00e+00 | - | True | True | 42.0 |" in md
 
 
 def test_variant_command_uses_torchrun_for_multiproc(tmp_path):
