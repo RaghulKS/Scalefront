@@ -1,0 +1,104 @@
+{
+ "rank": 2,
+ "overlap": {
+  "comm_kernel_ms": 692.227169921875,
+  "compute_kernel_ms": 725.5732548828125,
+  "overlap_ms": 498.5722802734375,
+  "exposed_comm_ms": 193.6548896484375,
+  "overlap_fraction": 0.7202437320247146,
+  "n_comm_kernels": 231,
+  "n_compute_kernels": 8748
+ },
+ "top_kernels": [
+  {
+   "name": "ProfilerStep*",
+   "count": 4,
+   "device_time_ms": 836.2985689999999,
+   "cpu_time_ms": 0.0
+  },
+  {
+   "name": "record_param_comms",
+   "count": 412,
+   "device_time_ms": 609.0554729999993,
+   "cpu_time_ms": 11.771323999999614
+  },
+  {
+   "name": "ncclDevKernel_ReduceScatter_Sum_f32_RING_LL(ncclDevKernelArgsStorage<4096ul>)",
+   "count": 81,
+   "device_time_ms": 405.74778699999973,
+   "cpu_time_ms": 0.0
+  },
+  {
+   "name": "ProfilerStep*",
+   "count": 4,
+   "device_time_ms": 364.4023030000033,
+   "cpu_time_ms": 848.7232179999999
+  },
+  {
+   "name": "c10d::_reduce_scatter_base_",
+   "count": 68,
+   "device_time_ms": 339.3346999999997,
+   "cpu_time_ms": 6.701628999999783
+  },
+  {
+   "name": "reduceScatterSingleImpl",
+   "count": 68,
+   "device_time_ms": 339.3346999999997,
+   "cpu_time_ms": 0.0
+  },
+  {
+   "name": "ncclDevKernel_AllGather_RING_LL(ncclDevKernelArgsStorage<4096ul>)",
+   "count": 143,
+   "device_time_ms": 285.9768459999997,
+   "cpu_time_ms": 0.0
+  },
+  {
+   "name": "c10d::_allgather_base_",
+   "count": 132,
+   "device_time_ms": 269.23683499999964,
+   "cpu_time_ms": 13.849782000000486
+  },
+  {
+   "name": "allGatherSingleImpl",
+   "count": 132,
+   "device_time_ms": 269.23683499999964,
+   "cpu_time_ms": 0.0
+  },
+  {
+   "name": "autograd::engine::evaluate_function: RegisterPostBackwardFunctionBackward",
+   "count": 64,
+   "device_time_ms": 254.95956100000015,
+   "cpu_time_ms": 51.493373999999804
+  },
+  {
+   "name": "RegisterPostBackwardFunctionBackward",
+   "count": 64,
+   "device_time_ms": 254.95956100000015,
+   "cpu_time_ms": 50.9315340000001
+  },
+  {
+   "name": "aten::mm",
+   "count": 972,
+   "device_time_ms": 247.2508530000001,
+   "cpu_time_ms": 31.812742999998736
+  },
+  {
+   "name": "autograd::engine::evaluate_function: MmBackward0",
+   "count": 324,
+   "device_time_ms": 167.61060600000042,
+   "cpu_time_ms": 27.389914999999863
+  },
+  {
+   "name": "MmBackward0",
+   "count": 324,
+   "device_time_ms": 167.61060600000042,
+   "cpu_time_ms": 24.674087000001165
+  },
+  {
+   "name": "aten::mul",
+   "count": 2544,
+   "device_time_ms": 126.10679500000163,
+   "cpu_time_ms": 38.3783340000015
+  }
+ ]
+}
