@@ -1,0 +1,126 @@
+
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+[scalefront] ddp world=4 nodes=1 backend=nccl device=cuda:0 precision=bf16 params=77.21M global_batch=64x512 tokens
+step     20 | loss 9.4082 | lr 2.10e-04 | gnorm 6.811 | 253,489 tok/s | 129.3 ms/step | peak 8.48 GiB
+step     40 | loss 6.2209 | lr 4.10e-04 | gnorm 1.738 | 414,998 tok/s | 79.0 ms/step | peak 8.48 GiB
+step     60 | loss 4.2907 | lr 6.10e-04 | gnorm 0.541 | 414,571 tok/s | 79.0 ms/step | peak 8.48 GiB
+step     80 | loss 3.6601 | lr 8.10e-04 | gnorm 0.572 | 414,492 tok/s | 79.1 ms/step | peak 8.48 GiB
+step    100 | loss 3.2715 | lr 1.00e-03 | gnorm 0.580 | 414,460 tok/s | 79.1 ms/step | peak 8.48 GiB
+[eval] step 100 val_loss 3.1000 ppl 22.20
+step    120 | loss 2.9848 | lr 1.00e-03 | gnorm 0.479 | 414,396 tok/s | 79.1 ms/step | peak 8.48 GiB
+step    140 | loss 2.7959 | lr 9.99e-04 | gnorm 0.524 | 414,652 tok/s | 79.0 ms/step | peak 8.48 GiB
+step    160 | loss 2.6381 | lr 9.98e-04 | gnorm 0.490 | 414,549 tok/s | 79.0 ms/step | peak 8.48 GiB
+step    180 | loss 2.5464 | lr 9.96e-04 | gnorm 0.435 | 414,018 tok/s | 79.1 ms/step | peak 8.48 GiB
+step    200 | loss 2.4429 | lr 9.94e-04 | gnorm 0.472 | 414,376 tok/s | 79.1 ms/step | peak 8.48 GiB
+[eval] step 200 val_loss 2.4035 ppl 11.06
+step    220 | loss 2.3801 | lr 9.91e-04 | gnorm 0.412 | 413,884 tok/s | 79.2 ms/step | peak 8.48 GiB
+step    240 | loss 2.3115 | lr 9.88e-04 | gnorm 0.397 | 413,968 tok/s | 79.2 ms/step | peak 8.48 GiB
+step    260 | loss 2.2571 | lr 9.84e-04 | gnorm 0.387 | 414,254 tok/s | 79.1 ms/step | peak 8.48 GiB
+step    280 | loss 2.2197 | lr 9.80e-04 | gnorm 0.411 | 413,818 tok/s | 79.2 ms/step | peak 8.48 GiB
+step    300 | loss 2.1803 | lr 9.76e-04 | gnorm 0.365 | 414,059 tok/s | 79.1 ms/step | peak 8.48 GiB
+[eval] step 300 val_loss 2.1392 ppl 8.49
+step    320 | loss 2.1479 | lr 9.71e-04 | gnorm 0.353 | 413,316 tok/s | 79.3 ms/step | peak 8.48 GiB
+step    340 | loss 2.1138 | lr 9.65e-04 | gnorm 0.362 | 414,248 tok/s | 79.1 ms/step | peak 8.48 GiB
+step    360 | loss 2.0690 | lr 9.59e-04 | gnorm 0.372 | 413,760 tok/s | 79.2 ms/step | peak 8.48 GiB
+step    380 | loss 2.0626 | lr 9.53e-04 | gnorm 0.345 | 413,859 tok/s | 79.2 ms/step | peak 8.48 GiB
+step    400 | loss 2.0133 | lr 9.46e-04 | gnorm 0.338 | 413,589 tok/s | 79.2 ms/step | peak 8.48 GiB
+[eval] step 400 val_loss 1.9968 ppl 7.37
+step    420 | loss 2.0051 | lr 9.38e-04 | gnorm 0.357 | 413,217 tok/s | 79.3 ms/step | peak 8.48 GiB
+step    440 | loss 1.9768 | lr 9.31e-04 | gnorm 0.341 | 413,428 tok/s | 79.3 ms/step | peak 8.48 GiB
+step    460 | loss 1.9617 | lr 9.23e-04 | gnorm 0.348 | 413,151 tok/s | 79.3 ms/step | peak 8.48 GiB
+step    480 | loss 1.9543 | lr 9.14e-04 | gnorm 0.321 | 413,120 tok/s | 79.3 ms/step | peak 8.48 GiB
+step    500 | loss 1.9317 | lr 9.05e-04 | gnorm 0.330 | 413,285 tok/s | 79.3 ms/step | peak 8.48 GiB
+[eval] step 500 val_loss 1.9024 ppl 6.70
+step    520 | loss 1.9207 | lr 8.96e-04 | gnorm 0.321 | 412,558 tok/s | 79.4 ms/step | peak 8.48 GiB
+step    540 | loss 1.8809 | lr 8.86e-04 | gnorm 0.326 | 412,874 tok/s | 79.4 ms/step | peak 8.48 GiB
+step    560 | loss 1.8848 | lr 8.76e-04 | gnorm 0.325 | 413,425 tok/s | 79.3 ms/step | peak 8.48 GiB
+step    580 | loss 1.8615 | lr 8.66e-04 | gnorm 0.322 | 413,106 tok/s | 79.3 ms/step | peak 8.48 GiB
+step    600 | loss 1.8510 | lr 8.55e-04 | gnorm 0.323 | 412,916 tok/s | 79.4 ms/step | peak 8.48 GiB
+[eval] step 600 val_loss 1.8319 ppl 6.25
+step    620 | loss 1.8444 | lr 8.44e-04 | gnorm 0.305 | 412,518 tok/s | 79.4 ms/step | peak 8.48 GiB
+step    640 | loss 1.8266 | lr 8.32e-04 | gnorm 0.301 | 413,115 tok/s | 79.3 ms/step | peak 8.48 GiB
+step    660 | loss 1.8129 | lr 8.20e-04 | gnorm 0.302 | 413,294 tok/s | 79.3 ms/step | peak 8.48 GiB
+step    680 | loss 1.7977 | lr 8.08e-04 | gnorm 0.304 | 412,667 tok/s | 79.4 ms/step | peak 8.48 GiB
+step    700 | loss 1.7891 | lr 7.96e-04 | gnorm 0.311 | 412,790 tok/s | 79.4 ms/step | peak 8.48 GiB
+[eval] step 700 val_loss 1.7806 ppl 5.93
+step    720 | loss 1.7839 | lr 7.84e-04 | gnorm 0.300 | 412,776 tok/s | 79.4 ms/step | peak 8.48 GiB
+step    740 | loss 1.7708 | lr 7.71e-04 | gnorm 0.305 | 413,366 tok/s | 79.3 ms/step | peak 8.48 GiB
+step    760 | loss 1.7609 | lr 7.58e-04 | gnorm 0.306 | 412,945 tok/s | 79.4 ms/step | peak 8.48 GiB
+step    780 | loss 1.7470 | lr 7.44e-04 | gnorm 0.299 | 412,694 tok/s | 79.4 ms/step | peak 8.48 GiB
+step    800 | loss 1.7415 | lr 7.31e-04 | gnorm 0.347 | 412,796 tok/s | 79.4 ms/step | peak 8.48 GiB
+[eval] step 800 val_loss 1.7305 ppl 5.64
+step    820 | loss 1.7317 | lr 7.17e-04 | gnorm 0.297 | 412,741 tok/s | 79.4 ms/step | peak 8.48 GiB
+step    840 | loss 1.7328 | lr 7.03e-04 | gnorm 0.300 | 412,302 tok/s | 79.5 ms/step | peak 8.48 GiB
+step    860 | loss 1.7181 | lr 6.89e-04 | gnorm 0.300 | 412,784 tok/s | 79.4 ms/step | peak 8.48 GiB
+step    880 | loss 1.7174 | lr 6.75e-04 | gnorm 0.293 | 412,693 tok/s | 79.4 ms/step | peak 8.48 GiB
+step    900 | loss 1.7013 | lr 6.60e-04 | gnorm 0.291 | 412,965 tok/s | 79.3 ms/step | peak 8.48 GiB
+[eval] step 900 val_loss 1.6905 ppl 5.42
+step    920 | loss 1.7049 | lr 6.46e-04 | gnorm 0.301 | 412,100 tok/s | 79.5 ms/step | peak 8.48 GiB
+step    940 | loss 1.6981 | lr 6.31e-04 | gnorm 0.289 | 412,619 tok/s | 79.4 ms/step | peak 8.48 GiB
+step    960 | loss 1.6844 | lr 6.17e-04 | gnorm 0.281 | 412,061 tok/s | 79.5 ms/step | peak 8.48 GiB
+step    980 | loss 1.6699 | lr 6.02e-04 | gnorm 0.301 | 412,236 tok/s | 79.5 ms/step | peak 8.48 GiB
+step   1000 | loss 1.6710 | lr 5.87e-04 | gnorm 0.276 | 412,787 tok/s | 79.4 ms/step | peak 8.48 GiB
+[eval] step 1000 val_loss 1.6541 ppl 5.23
+step   1020 | loss 1.6561 | lr 5.72e-04 | gnorm 0.278 | 411,806 tok/s | 79.6 ms/step | peak 8.48 GiB
+step   1040 | loss 1.6497 | lr 5.57e-04 | gnorm 0.288 | 411,803 tok/s | 79.6 ms/step | peak 8.48 GiB
+step   1060 | loss 1.6433 | lr 5.43e-04 | gnorm 0.281 | 412,047 tok/s | 79.5 ms/step | peak 8.48 GiB
+step   1080 | loss 1.6400 | lr 5.28e-04 | gnorm 0.286 | 412,522 tok/s | 79.4 ms/step | peak 8.48 GiB
+step   1100 | loss 1.6350 | lr 5.13e-04 | gnorm 0.283 | 412,784 tok/s | 79.4 ms/step | peak 8.48 GiB
+[eval] step 1100 val_loss 1.6222 ppl 5.06
+step   1120 | loss 1.6205 | lr 4.98e-04 | gnorm 0.286 | 412,162 tok/s | 79.5 ms/step | peak 8.48 GiB
+step   1140 | loss 1.6205 | lr 4.83e-04 | gnorm 0.295 | 412,220 tok/s | 79.5 ms/step | peak 8.48 GiB
+step   1160 | loss 1.6248 | lr 4.69e-04 | gnorm 0.305 | 412,008 tok/s | 79.5 ms/step | peak 8.48 GiB
+step   1180 | loss 1.6192 | lr 4.54e-04 | gnorm 0.273 | 411,787 tok/s | 79.6 ms/step | peak 8.48 GiB
+step   1200 | loss 1.6119 | lr 4.40e-04 | gnorm 0.287 | 412,303 tok/s | 79.5 ms/step | peak 8.48 GiB
+[eval] step 1200 val_loss 1.5928 ppl 4.92
+step   1220 | loss 1.5930 | lr 4.25e-04 | gnorm 0.285 | 411,829 tok/s | 79.6 ms/step | peak 8.48 GiB
+step   1240 | loss 1.5779 | lr 4.11e-04 | gnorm 0.298 | 412,133 tok/s | 79.5 ms/step | peak 8.48 GiB
+step   1260 | loss 1.5745 | lr 3.97e-04 | gnorm 0.279 | 412,049 tok/s | 79.5 ms/step | peak 8.48 GiB
+step   1280 | loss 1.5890 | lr 3.83e-04 | gnorm 0.281 | 411,882 tok/s | 79.6 ms/step | peak 8.48 GiB
+step   1300 | loss 1.5660 | lr 3.69e-04 | gnorm 0.283 | 412,290 tok/s | 79.5 ms/step | peak 8.48 GiB
+[eval] step 1300 val_loss 1.5647 ppl 4.78
+step   1320 | loss 1.5763 | lr 3.56e-04 | gnorm 0.293 | 412,016 tok/s | 79.5 ms/step | peak 8.48 GiB
+step   1340 | loss 1.5595 | lr 3.42e-04 | gnorm 0.278 | 411,858 tok/s | 79.6 ms/step | peak 8.48 GiB
+step   1360 | loss 1.5694 | lr 3.29e-04 | gnorm 0.296 | 411,902 tok/s | 79.6 ms/step | peak 8.48 GiB
+step   1380 | loss 1.5577 | lr 3.16e-04 | gnorm 0.285 | 412,514 tok/s | 79.4 ms/step | peak 8.48 GiB
+step   1400 | loss 1.5512 | lr 3.04e-04 | gnorm 0.282 | 411,887 tok/s | 79.6 ms/step | peak 8.48 GiB
+[eval] step 1400 val_loss 1.5421 ppl 4.67
+step   1420 | loss 1.5687 | lr 2.92e-04 | gnorm 0.299 | 411,479 tok/s | 79.6 ms/step | peak 8.48 GiB
+step   1440 | loss 1.5443 | lr 2.80e-04 | gnorm 0.287 | 411,762 tok/s | 79.6 ms/step | peak 8.48 GiB
+step   1460 | loss 1.5485 | lr 2.68e-04 | gnorm 0.275 | 412,034 tok/s | 79.5 ms/step | peak 8.48 GiB
+step   1480 | loss 1.5437 | lr 2.56e-04 | gnorm 0.285 | 411,805 tok/s | 79.6 ms/step | peak 8.48 GiB
+step   1500 | loss 1.5311 | lr 2.45e-04 | gnorm 0.286 | 411,463 tok/s | 79.6 ms/step | peak 8.48 GiB
+[eval] step 1500 val_loss 1.5212 ppl 4.58
+step   1520 | loss 1.5279 | lr 2.34e-04 | gnorm 0.278 | 411,550 tok/s | 79.6 ms/step | peak 8.48 GiB
+step   1540 | loss 1.5231 | lr 2.24e-04 | gnorm 0.279 | 411,668 tok/s | 79.6 ms/step | peak 8.48 GiB
+step   1560 | loss 1.5177 | lr 2.14e-04 | gnorm 0.280 | 411,654 tok/s | 79.6 ms/step | peak 8.48 GiB
+step   1580 | loss 1.5114 | lr 2.04e-04 | gnorm 0.276 | 411,528 tok/s | 79.6 ms/step | peak 8.48 GiB
+step   1600 | loss 1.5051 | lr 1.95e-04 | gnorm 0.285 | 412,017 tok/s | 79.5 ms/step | peak 8.48 GiB
+[eval] step 1600 val_loss 1.5027 ppl 4.49
+step   1620 | loss 1.5129 | lr 1.86e-04 | gnorm 0.284 | 410,920 tok/s | 79.7 ms/step | peak 8.48 GiB
+step   1640 | loss 1.5058 | lr 1.77e-04 | gnorm 0.284 | 411,206 tok/s | 79.7 ms/step | peak 8.48 GiB
+step   1660 | loss 1.4989 | lr 1.69e-04 | gnorm 0.287 | 411,702 tok/s | 79.6 ms/step | peak 8.48 GiB
+step   1680 | loss 1.4968 | lr 1.62e-04 | gnorm 0.279 | 411,632 tok/s | 79.6 ms/step | peak 8.48 GiB
+step   1700 | loss 1.4901 | lr 1.54e-04 | gnorm 0.284 | 411,571 tok/s | 79.6 ms/step | peak 8.48 GiB
+[eval] step 1700 val_loss 1.4885 ppl 4.43
+step   1720 | loss 1.5029 | lr 1.47e-04 | gnorm 0.299 | 411,290 tok/s | 79.7 ms/step | peak 8.48 GiB
+step   1740 | loss 1.4838 | lr 1.41e-04 | gnorm 0.282 | 411,697 tok/s | 79.6 ms/step | peak 8.48 GiB
+step   1760 | loss 1.4956 | lr 1.35e-04 | gnorm 0.274 | 411,129 tok/s | 79.7 ms/step | peak 8.48 GiB
+step   1780 | loss 1.4645 | lr 1.29e-04 | gnorm 0.277 | 411,142 tok/s | 79.7 ms/step | peak 8.48 GiB
+step   1800 | loss 1.4821 | lr 1.24e-04 | gnorm 0.285 | 411,413 tok/s | 79.6 ms/step | peak 8.48 GiB
+[eval] step 1800 val_loss 1.4768 ppl 4.38
+step   1820 | loss 1.4867 | lr 1.20e-04 | gnorm 0.281 | 411,412 tok/s | 79.6 ms/step | peak 8.48 GiB
+step   1840 | loss 1.4783 | lr 1.16e-04 | gnorm 0.288 | 411,610 tok/s | 79.6 ms/step | peak 8.48 GiB
+step   1860 | loss 1.4853 | lr 1.12e-04 | gnorm 0.287 | 412,089 tok/s | 79.5 ms/step | peak 8.48 GiB
+step   1880 | loss 1.4851 | lr 1.09e-04 | gnorm 0.286 | 411,214 tok/s | 79.7 ms/step | peak 8.48 GiB
+step   1900 | loss 1.4740 | lr 1.06e-04 | gnorm 0.290 | 410,944 tok/s | 79.7 ms/step | peak 8.48 GiB
+[eval] step 1900 val_loss 1.4674 ppl 4.34
+step   1920 | loss 1.4589 | lr 1.04e-04 | gnorm 0.283 | 410,827 tok/s | 79.8 ms/step | peak 8.48 GiB
+step   1940 | loss 1.4759 | lr 1.02e-04 | gnorm 0.288 | 411,233 tok/s | 79.7 ms/step | peak 8.48 GiB
+step   1960 | loss 1.4863 | lr 1.01e-04 | gnorm 0.286 | 411,267 tok/s | 79.7 ms/step | peak 8.48 GiB
+step   1980 | loss 1.4709 | lr 1.00e-04 | gnorm 0.286 | 411,183 tok/s | 79.7 ms/step | peak 8.48 GiB
+step   2000 | loss 1.4773 | lr 1.00e-04 | gnorm 0.291 | 411,100 tok/s | 79.7 ms/step | peak 8.48 GiB
+[eval] step 2000 val_loss 1.4622 ppl 4.32
+[done] steps=2000 final_loss=1.4772753715515137 val=1.462170124053955 median_tok/s=412301.9818306055
