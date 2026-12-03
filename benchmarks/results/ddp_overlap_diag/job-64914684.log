@@ -1,0 +1,47 @@
+	[4mGPU0	GPU1	GPU2	GPU3	NIC0	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	NODE	SYS	SYS	SYS	0-15	0		N/A
+GPU1	NODE	 X 	SYS	SYS	SYS	0-15	0		N/A
+GPU2	SYS	SYS	 X 	NODE	NODE	16-31	1		N/A
+GPU3	SYS	SYS	NODE	 X 	NODE	16-31	1		N/A
+NIC0	SYS	SYS	NODE	NODE	 X 				
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+
+NIC Legend:
+
+  NIC0: mlx5_0
+
+=== baseline: NCCL_DEBUG=INFO NCCL_DEBUG_SUBSYS=INIT,P2P
+gpuk006:1629074:1629074 [0] NCCL INFO Using network IB
+gpuk006:1629075:1629075 [1] NCCL INFO Using network IB
+gpuk006:1629076:1629076 [2] NCCL INFO Using network IB
+gpuk006:1629077:1629077 [3] NCCL INFO Using network IB
+gpuk006:1629074:1629074 [0] NCCL INFO comm 0x563b064df090 rank 0 nRanks 4 nNodes 1 localRanks 4 localRank 0 MNNVL 0
+gpuk006:1629074:1629074 [0] NCCL INFO Channel 00/02 : 0 1 2 3
+gpuk006:1629076:1629076 [2] NCCL INFO P2P Chunksize set to 131072
+gpuk006:1629075:1629075 [1] NCCL INFO P2P Chunksize set to 131072
+gpuk006:1629077:1629077 [3] NCCL INFO P2P Chunksize set to 131072
+gpuk006:1629074:1629074 [0] NCCL INFO P2P Chunksize set to 131072
+gpuk006:1629076:1629076 [2] NCCL INFO Channel 00 : 2[2] -> 3[3] via SHM/direct
+gpuk006:1629074:1629074 [0] NCCL INFO Channel 00 : 0[0] -> 1[1] via SHM/direct
+gpuk006:1629077:1629077 [3] NCCL INFO Channel 00 : 3[3] -> 0[0] via SHM/direct
+gpuk006:1629075:1629075 [1] NCCL INFO Channel 00 : 1[1] -> 2[2] via SHM/direct
+[done] steps=60 final_loss=9.96862506866455 val=None median_tok/s=117349.78238794653
+=== proto_simple: NCCL_PROTO=Simple
+[done] steps=60 final_loss=9.962483406066895 val=None median_tok/s=117555.28629127395
+=== max_connections_32: CUDA_DEVICE_MAX_CONNECTIONS=32
+[done] steps=60 final_loss=9.969695091247559 val=None median_tok/s=117356.563875129
+=== nccl_high_priority: TORCH_NCCL_HIGH_PRIORITY=1
+[done] steps=60 final_loss=9.965301513671875 val=None median_tok/s=117250.84257217834
+=== nchannels_2: NCCL_MAX_NCHANNELS=2
+[done] steps=60 final_loss=9.970894813537598 val=None median_tok/s=117482.3765928919
+=== p2p_disabled: NCCL_P2P_DISABLE=1
+[done] steps=60 final_loss=9.96851921081543 val=None median_tok/s=117093.20981655698

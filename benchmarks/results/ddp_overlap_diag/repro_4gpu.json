@@ -1,0 +1,48 @@
+{
+ "world_size": 4,
+ "torch": "2.15.0+cu132",
+ "nccl": "2.30.7",
+ "no_ddp": {
+  "step_ms": 74.84600343741477
+ },
+ "default": {
+  "step_ms": 173.77887112088501,
+  "comm_kernel_ms": 312.8507783203125,
+  "compute_kernel_ms": 202.354767578125,
+  "overlap_ms": 0.0,
+  "exposed_comm_ms": 312.8507783203125,
+  "overlap_fraction": 0.0,
+  "n_comm_kernels": 51,
+  "n_compute_kernels": 609
+ },
+ "no_bucket_view": {
+  "step_ms": 173.59895706176758,
+  "comm_kernel_ms": 310.4770234375,
+  "compute_kernel_ms": 202.525927734375,
+  "overlap_ms": 0.0,
+  "exposed_comm_ms": 310.4770234375,
+  "overlap_fraction": 0.0,
+  "n_comm_kernels": 51,
+  "n_compute_kernels": 609
+ },
+ "bucket_view": {
+  "step_ms": 172.65744097530842,
+  "comm_kernel_ms": 312.3593994140625,
+  "compute_kernel_ms": 203.2328349609375,
+  "overlap_ms": 0.0,
+  "exposed_comm_ms": 312.3593994140625,
+  "overlap_fraction": 0.0,
+  "n_comm_kernels": 51,
+  "n_compute_kernels": 609
+ },
+ "static_graph": {
+  "step_ms": 171.84902699664235,
+  "comm_kernel_ms": 313.4925849609375,
+  "compute_kernel_ms": 204.316005859375,
+  "overlap_ms": 0.0,
+  "exposed_comm_ms": 313.4925849609375,
+  "overlap_fraction": 0.0,
+  "n_comm_kernels": 51,
+  "n_compute_kernels": 609
+ }
+}
