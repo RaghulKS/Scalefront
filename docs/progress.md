@@ -14,15 +14,32 @@ Status vocabulary: **HW** = hardware-validated (real GPU run, evidence linked), 
 ## Capability status
 | Capability | Status | Evidence |
 |---|---|---|
-| Decoder-only Transformer (RoPE, SDPA, SwiGLU, RMSNorm) | CPU | tests/test_model.py |
-| Single-process training | CPU | tests/test_train.py |
-| Gloo multi-process DDP / FSDP2 (2 and 4 ranks) | CPU | tests/test_distributed.py |
-| DDP/FSDP vs single-process numerical equivalence | CPU | tests/test_distributed.py |
-| Gradient accumulation (+ no_sync / FSDP sync suppression) | CPU | test_train.py, test_distributed.py |
-| Activation checkpointing (grad equivalence) | CPU | test_model.py, test_train.py |
-| DCP checkpoint/resume (bitwise on CPU), corruption/incomplete detection | CPU | test_train.py |
-| Worker crash + resume; torchrun auto-restart + resume | CPU | test_distributed.py |
-| Cross-strategy resharding (FSDP ckpt to DDP/single) | CPU | test_distributed.py |
+| Decoder-only Transformer (RoPE, SDPA, SwiGLU, RMSNorm) | HW | test_model.py; all GPU suites |
+| Single-GPU training, FP32 / BF16 / FP16 (+GradScaler) | HW | [precision](../benchmarks/results/precision/), [gpu_tests](../benchmarks/results/gpu_tests/) (job 64909030, 12/12) |
+| DDP over NCCL, 2 and 4 GPUs (one node) | HW | test_gpu.py 2-GPU equivalence; [scaling_weak](../benchmarks/results/scaling_weak/), [scaling_strong](../benchmarks/results/scaling_strong/) |
+| FSDP2 over NCCL, 2 and 4 GPUs, up to 2.78B params | HW | [scaling_weak_fsdp](../benchmarks/results/scaling_weak_fsdp/), [ddp_vs_fsdp](../benchmarks/results/ddp_vs_fsdp/) |
+| Multi-node (2 × 4 GPUs) DDP / FSDP2 via SLURM | MULTINODE_STATUS | MULTINODE_EVIDENCE |
+| Gloo multi-process DDP / FSDP2 (2 and 4 ranks) | CPU | test_distributed.py (CI) |
+| DDP/FSDP vs single-process numerical equivalence | CPU + HW (2 GPUs) | test_distributed.py, test_gpu.py |
+| Gradient accumulation (+ `no_sync` / FSDP sync suppression) | HW | [memory](../benchmarks/results/memory/), [comm_volume](../benchmarks/results/comm_volume/) |
+| Activation checkpointing | HW | [memory](../benchmarks/results/memory/), [convergence](../benchmarks/results/convergence/) |
+| BF16 gradient all-reduce (DDP comm hook) | HW | [comm_volume](../benchmarks/results/comm_volume/), [convergence](../benchmarks/results/convergence/) |
+| `torch.compile` (per block) | HW | [optimizations](../benchmarks/results/optimizations/) |
+| Data pipeline: workers, pinning, CUDA side-stream prefetch | HW | [datapipe](../benchmarks/results/datapipe/), test_gpu.py |
+| DCP checkpoint/resume; corruption and incomplete-checkpoint detection | CPU (bitwise) + HW | test_train.py, test_gpu.py, [recovery](../benchmarks/results/recovery/) |
+| Worker crash → resume; torchrun auto-restart → resume | CPU + HW (4 GPUs) | test_distributed.py, [recovery](../benchmarks/results/recovery/) |
+| Cross-strategy resharding (FSDP checkpoint → DDP / single) | CPU | test_distributed.py |
+| Profiling: trace, NCCL kernel time, comm/compute overlap | HW | [profile](../benchmarks/results/profile/) |
+| NCCL collective bandwidth benchmark | HW (1 node) | [comm](../benchmarks/results/comm/) |
+| Convergence on real text (TinyStories) across precision/strategy | HW | [convergence](../benchmarks/results/convergence/) |
+| SLURM orchestration: render/submit/status/logs/diagnose | HW (Amarel) | all jobs above; test_tooling.py |
+| Tensor / pipeline / sequence parallelism, HSDP | N/I | [limitations](limitations.md) |
+| Asynchronous checkpointing, meta-device init | N/I | [limitations](limitations.md) |
+
+Source provenance: each run records `git_sha` (`<sha> clean|dirty` of the synced tree) in `summary.json`.
+The 4-GPU convergence variants ran from three consecutive commits (fe5b20d, 8fc7865, 2d720ed) because
+code was synced while the job ran. Those commits differ only in `report.py` and scripts, not in any
+training code.
 
 ## Debugging log (real issues found during development)
 1. **torchrun restart: gloo `Connection refused` in the restarted worker group (misdiagnosed once).**
