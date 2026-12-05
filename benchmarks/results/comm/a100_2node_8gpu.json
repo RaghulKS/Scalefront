@@ -1,0 +1,190 @@
+{
+ "results": [
+  {
+   "op": "all_reduce",
+   "bytes": 1048576,
+   "time_s": 0.0004682192811742425,
+   "algbw_gbps": 2.2394976929832677,
+   "busbw_gbps": 3.919120962720718,
+   "world_size": 8,
+   "dtype": "bfloat16"
+  },
+  {
+   "op": "all_reduce",
+   "bytes": 4194304,
+   "time_s": 0.0008487227605655789,
+   "algbw_gbps": 4.9419011659413545,
+   "busbw_gbps": 8.64832704039737,
+   "world_size": 8,
+   "dtype": "bfloat16"
+  },
+  {
+   "op": "all_reduce",
+   "bytes": 16777216,
+   "time_s": 0.002823771210387349,
+   "algbw_gbps": 5.941421861050349,
+   "busbw_gbps": 10.397488256838113,
+   "world_size": 8,
+   "dtype": "bfloat16"
+  },
+  {
+   "op": "all_reduce",
+   "bytes": 67108864,
+   "time_s": 0.010031549260020256,
+   "algbw_gbps": 6.689780637120102,
+   "busbw_gbps": 11.70711611496018,
+   "world_size": 8,
+   "dtype": "bfloat16"
+  },
+  {
+   "op": "all_reduce",
+   "bytes": 268435456,
+   "time_s": 0.03822453320026398,
+   "algbw_gbps": 7.022596053524762,
+   "busbw_gbps": 12.289543093668332,
+   "world_size": 8,
+   "dtype": "bfloat16"
+  },
+  {
+   "op": "all_reduce",
+   "bytes": 1073741824,
+   "time_s": 0.15272682905197144,
+   "algbw_gbps": 7.030472842689717,
+   "busbw_gbps": 12.303327474707004,
+   "world_size": 8,
+   "dtype": "bfloat16"
+  },
+  {
+   "op": "all_gather",
+   "bytes": 1048576,
+   "time_s": 0.00012847795733250678,
+   "algbw_gbps": 8.161524527403856,
+   "busbw_gbps": 7.141333961478374,
+   "world_size": 8,
+   "dtype": "bfloat16"
+  },
+  {
+   "op": "all_gather",
+   "bytes": 4194304,
+   "time_s": 0.0003340499824844301,
+   "algbw_gbps": 12.555917437281995,
+   "busbw_gbps": 10.986427757621744,
+   "world_size": 8,
+   "dtype": "bfloat16"
+  },
+  {
+   "op": "all_gather",
+   "bytes": 16777216,
+   "time_s": 0.00122110138181597,
+   "algbw_gbps": 13.739412836508006,
+   "busbw_gbps": 12.021986231944505,
+   "world_size": 8,
+   "dtype": "bfloat16"
+  },
+  {
+   "op": "all_gather",
+   "bytes": 67108864,
+   "time_s": 0.004809194710105658,
+   "algbw_gbps": 13.95428300272035,
+   "busbw_gbps": 12.209997627380305,
+   "world_size": 8,
+   "dtype": "bfloat16"
+  },
+  {
+   "op": "all_gather",
+   "bytes": 268435456,
+   "time_s": 0.019139951094985008,
+   "algbw_gbps": 14.024876796594043,
+   "busbw_gbps": 12.27176719701979,
+   "world_size": 8,
+   "dtype": "bfloat16"
+  },
+  {
+   "op": "all_gather",
+   "bytes": 1073741824,
+   "time_s": 0.07641252875328064,
+   "algbw_gbps": 14.051907998842411,
+   "busbw_gbps": 12.29541949898711,
+   "world_size": 8,
+   "dtype": "bfloat16"
+  },
+  {
+   "op": "reduce_scatter",
+   "bytes": 1048576,
+   "time_s": 0.00012902056914754212,
+   "algbw_gbps": 8.127200235808104,
+   "busbw_gbps": 7.11130020633209,
+   "world_size": 8,
+   "dtype": "bfloat16"
+  },
+  {
+   "op": "reduce_scatter",
+   "bytes": 4194304,
+   "time_s": 0.0003453151439316571,
+   "algbw_gbps": 12.14630772414115,
+   "busbw_gbps": 10.628019258623508,
+   "world_size": 8,
+   "dtype": "bfloat16"
+  },
+  {
+   "op": "reduce_scatter",
+   "bytes": 16777216,
+   "time_s": 0.0012471219524741173,
+   "algbw_gbps": 13.452746915982296,
+   "busbw_gbps": 11.771153551484508,
+   "world_size": 8,
+   "dtype": "bfloat16"
+  },
+  {
+   "op": "reduce_scatter",
+   "bytes": 67108864,
+   "time_s": 0.004874735604971647,
+   "algbw_gbps": 13.766667454037298,
+   "busbw_gbps": 12.045834022282637,
+   "world_size": 8,
+   "dtype": "bfloat16"
+  },
+  {
+   "op": "reduce_scatter",
+   "bytes": 268435456,
+   "time_s": 0.019202956929802895,
+   "algbw_gbps": 13.97886049431218,
+   "busbw_gbps": 12.231502932523156,
+   "world_size": 8,
+   "dtype": "bfloat16"
+  },
+  {
+   "op": "reduce_scatter",
+   "bytes": 1073741824,
+   "time_s": 0.0765070766210556,
+   "algbw_gbps": 14.034542573340127,
+   "busbw_gbps": 12.28022475167261,
+   "world_size": 8,
+   "dtype": "bfloat16"
+  }
+ ],
+ "world_size": 8,
+ "num_nodes": 2,
+ "backend": "nccl",
+ "meta": {
+  "hostname": "gpuk002.amarel.rutgers.edu",
+  "python": "3.11.18",
+  "platform": "Linux-5.14.0-570.134.1.el9_6.x86_64-x86_64-with-glibc2.34",
+  "torch": "2.15.0+cu132",
+  "cuda_runtime": "13.2",
+  "git_sha": "2d720ed3924e59f7f326aafc9a78b8450970121a",
+  "git_dirty": false,
+  "source_tree": "clean",
+  "slurm_job_id": "64909183",
+  "slurm_nodelist": "gpuk[002,006]",
+  "cpu_count": 32,
+  "gpus": [
+   "NVIDIA A100-PCIE-40GB",
+   "NVIDIA A100-PCIE-40GB",
+   "NVIDIA A100-PCIE-40GB",
+   "NVIDIA A100-PCIE-40GB"
+  ],
+  "nccl": "2.30.7",
+  "driver": "580.126.09"
+ }
+}
