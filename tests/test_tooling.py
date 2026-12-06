@@ -90,6 +90,7 @@ def test_overlap_from_trace():
     s = overlap_stats(ev)
     assert s["comm_kernel_ms"] == pytest.approx(0.1) and s["compute_kernel_ms"] == pytest.approx(0.1)
     assert s["overlap_fraction"] == pytest.approx(0.5) and s["exposed_comm_ms"] == pytest.approx(0.05)
+    assert s["per_collective"]["AllReduce"]["overlap_fraction"] == pytest.approx(0.5)
 
 
 def _suite(tmp_path):

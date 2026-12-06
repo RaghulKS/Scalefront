@@ -89,7 +89,7 @@ def _intersect(a: list[tuple[float, float]], b: list[tuple[float, float]]) -> fl
     return total
 
 
-def overlap_stats(events: list[dict[str, Any]]) -> dict[str, float]:
+def overlap_stats(events: list[dict[str, Any]]) -> dict[str, Any]:
     comm: list[tuple[float, float]] = []
     comp: list[tuple[float, float]] = []
     for ev in events:
@@ -99,6 +99,18 @@ def overlap_stats(events: list[dict[str, Any]]) -> dict[str, float]:
         (comm if "nccl" in ev.get("name", "").lower() else comp).append(iv)
     cu, pu = _union(comm), _union(comp)
     c_len, p_len, both = _length(cu), _length(pu), _intersect(cu, pu)
+    by_op: dict[str, list[tuple[float, float]]] = {}
+    for ev in events:
+        if ev.get("ph") == "X" and ev.get("cat") == "kernel" and "nccl" in ev.get("name", "").lower():
+            op = ev["name"].split("(")[0].removeprefix("ncclDevKernel_")
+            by_op.setdefault(op, []).append((float(ev["ts"]), float(ev["ts"]) + float(ev.get("dur", 0))))
+    per_collective = {}
+    for op, ivs in sorted(by_op.items()):
+        u = _union(ivs)
+        per_collective[op] = {
+            "kernel_ms": _length(u) / 1e3,
+            "overlap_fraction": _intersect(u, pu) / _length(u),
+        }
     return {
         "comm_kernel_ms": c_len / 1e3,
         "compute_kernel_ms": p_len / 1e3,
@@ -107,10 +119,11 @@ def overlap_stats(events: list[dict[str, Any]]) -> dict[str, float]:
         "overlap_fraction": both / c_len if c_len else 0.0,
         "n_comm_kernels": len(comm),
         "n_compute_kernels": len(comp),
+        "per_collective": per_collective,
     }
 
 
-def analyze_trace(path: str | Path) -> dict[str, float]:
+def analyze_trace(path: str | Path) -> dict[str, Any]:
     path = Path(path)
     opener: Any = gzip.open if path.suffix == ".gz" else open
     with opener(path, "rt") as f:
