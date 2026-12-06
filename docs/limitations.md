@@ -4,14 +4,16 @@ Stated plainly so that no result is read as more than it is.
 
 ## Scale actually tested
 
-- Largest real execution: what `benchmarks/results/` contains. At most 2 nodes × 4 A100-PCIE-40GB
-  (8 GPUs) on Rutgers Amarel, plus 2-GPU and 4-GPU single-node runs. Nothing here says anything measured
-  about hundreds or thousands of GPUs. The scaling discussion in `engineering-report.md` is analysis, not
-  evidence.
+- Largest real execution: 2 nodes × 4 A100-PCIE-40GB (8 GPUs) on Rutgers Amarel, for DDP and FSDP2
+  scaling runs of a 305M-parameter model, plus 4-GPU runs up to a 2.78B-parameter model (FSDP2). Nothing
+  here is measured on hundreds or thousands of GPUs. The scaling discussion in
+  `engineering-report.md` §7 is analysis, not evidence.
 - The A100 nodes are **PCIe-only (no NVLink)**. Intra-node collectives are far slower than on SXM/NVLink
   systems, so communication overheads here are pessimistic relative to DGX-class hardware.
-- Amarel GPU nodes are shared. Scaling suites used `--exclusive` whole nodes. Single-GPU suites shared
-  nodes with other tenants (`nvidia-smi` at job start is in each log).
+- Amarel GPU nodes are shared. All multi-GPU benchmark jobs requested whole nodes (`--exclusive`). The
+  single-GPU suites (precision, memory, data pipeline, CPU baseline, 1-GPU convergence) shared their
+  node with other tenants (`nvidia-smi` at job start is in each log). The DDP diagnostic job held all 4
+  GPUs but not the whole node.
 
 ## Functionality not implemented
 
@@ -44,6 +46,14 @@ Stated plainly so that no result is read as more than it is.
 - Synthetic data is used for throughput suites (no I/O variance). Convergence uses TinyStories.
   TinyStories is simple, model-generated English, and good loss on it says little about general
   language-model quality.
+- The DDP "zero overlap" finding is specific to the environment tested: PyTorch 2.15.0+cu132, NCCL
+  2.30.7, A100 PCIe nodes whose GPUs talk through host shared memory. Its mechanism was not identified,
+  and DDP-vs-FSDP conclusions may not transfer to NVLink systems.
+- GPU training is not bitwise reproducible (atomics in attention and embedding backward, even with
+  `deterministic=true`, which only warns). Recovery correctness on GPU is therefore judged against a
+  measured run-to-run noise floor. On CPU it is bitwise.
+- Recovery experiments checkpointed to node-local `/tmp`. Checkpoint cost on the shared GPFS filesystem
+  was not measured.
 - Convergence comparisons are single runs (one seed) per variant. Run-to-run variance in final loss
   was not measured with multiple seeds.
 

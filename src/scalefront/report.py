@@ -116,12 +116,13 @@ def plot_suite(suite: dict[str, Any], out: Path) -> list[str]:
         imgs.append(_save(fig, out, f"{name}_efficiency.png", note))
         return imgs
 
-    labels = list(vs)
+    allv = suite["variants"]  # failed/OOM variants stay on the chart, labelled, never silently dropped
+    labels = list(allv)
     for key, ylabel, fname in (
         ("tokens_per_s", "tokens / s (global)", "throughput"),
         ("peak_mem_allocated_gib", "peak allocated memory per GPU (GiB)", "memory"),
     ):
-        stats = [vs[k].get(key) or {} for k in labels]
+        stats = [(allv[k].get(key) or {}) if allv[k].get("n_ok") else {} for k in labels]
         if not any(s.get("n") for s in stats):
             continue
         med = [s.get("median", 0) for s in stats]
@@ -138,13 +139,17 @@ def plot_suite(suite: dict[str, Any], out: Path) -> list[str]:
             yerr=[lo, hi],
             error_kw={"ecolor": INK2, "capsize": 3, "elinewidth": 1},
         )
+        for i, k in enumerate(labels):
+            if not allv[k].get("n_ok"):
+                status = "/".join(sorted(set(allv[k].get("statuses") or ["n/a"]))).upper()
+                ax.annotate(status, (i, 0), xytext=(0, 4), textcoords="offset points", ha="center", color=INK)
         ax.set(title=f"{name}: {fname}", ylabel=ylabel)
         ax.tick_params(axis="x", rotation=20)
         imgs.append(_save(fig, out, f"{name}_{fname}.png", note))
 
     phases = ["data_wait_host", "h2d", "forward", "backward", "optimizer"]
     # only runs with timing=breakdown have forward/backward phases; basic timing records data wait only
-    with_ph = [k for k in labels if "forward" in (vs[k].get("phases_s_per_step") or {})]
+    with_ph = [k for k in vs if "forward" in (vs[k].get("phases_s_per_step") or {})]
     if with_ph:
         fig, ax = plt.subplots(figsize=(max(6.4, 0.9 * len(with_ph)), 3.8))
         bottom = [0.0] * len(with_ph)

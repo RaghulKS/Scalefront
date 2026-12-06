@@ -15,6 +15,6 @@ Order follows dependency and risk: correctness first, then hardware validation, 
 10. [x] Profiling mode (torch.profiler trace + NCCL kernel time + overlap from trace)
 11. [x] Benchmark runner (one-variable ablations, repeats, aggregation) + suites A-H
 12. [x] Dataset prep (TinyStories, GPT-2 BPE via tiktoken) for convergence experiments
-13. [~] GPU validation on Amarel: tests/test_gpu.py passed (job 64909030); suites running
+13. [x] GPU validation on Amarel: tests/test_gpu.py (job 64909030), suites A-H, 1-2 nodes
 14. [x] Report generator (matplotlib PNG + static HTML from raw results)
-15. [ ] CI (ruff, mypy, unit + gloo tests on ubuntu), docs, ADRs, release
+15. [x] CI (ruff, mypy, unit + gloo tests on ubuntu, gitleaks), docs, ADRs

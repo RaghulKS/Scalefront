@@ -62,8 +62,8 @@ More: [architecture](docs/architecture.md) · [distributed training](docs/distri
 | Single process, CPU | CPU-validated | `tests/test_train.py`, CI |
 | Single GPU (FP32 / BF16 / FP16) | Hardware-validated (A100) | [precision](benchmarks/results/precision/suite_summary.json), [GPU tests](benchmarks/results/gpu_tests/) |
 | Multi-process CPU DDP / FSDP2 (gloo, 2 and 4 ranks) | CPU-validated | `tests/test_distributed.py`, CI |
-| Multi-GPU DDP / FSDP2 (NCCL, one node) | Hardware-validated (A100) | `test_gpu.py` 2-GPU equivalence, scaling suites |
-| Multi-node DDP / FSDP2 (2 × 4 A100, SLURM) | see [progress](docs/progress.md) | scaling suites |
+| Multi-GPU DDP / FSDP2 (NCCL, one node, up to 2.78B params) | Hardware-validated (A100) | `test_gpu.py` 2-GPU equivalence, [ddp_vs_fsdp](benchmarks/results/ddp_vs_fsdp/suite_summary.json) |
+| Multi-node DDP / FSDP2 (2 × 4 A100, SLURM) | Hardware-validated | [scaling suites](benchmarks/results/scaling_weak_fsdp/suite_summary.json), [2-node comm](benchmarks/results/comm/a100_2node_8gpu.json) |
 | Crash → resume, torchrun auto-restart, FSDP→DDP reshard | CPU-validated; GPU crash/resume hardware-validated | `test_distributed.py`, `test_gpu.py`, [recovery](benchmarks/results/recovery/) |
 
 The full capability table with validation levels is in [docs/progress.md](docs/progress.md).
@@ -130,7 +130,57 @@ and failure-injection matrix: [docs/checkpoint-recovery.md](docs/checkpoint-reco
 
 ## Results
 
-Single-GPU results are in [benchmarks/reports/results.md](benchmarks/reports/results.md) (generated). Scaling, convergence and recovery results are being collected.
+Hardware: NVIDIA A100-PCIE-40GB (4 per node, PCIe only, no NVLink), HDR InfiniBand between nodes.
+PyTorch 2.15.0, NCCL 2.30.7. Medians of 3 repeats. Analysis and caveats:
+[docs/engineering-report.md](docs/engineering-report.md). Every table and plot is generated from
+[benchmarks/results/](benchmarks/results/) by `scalefront report`
+([all tables](benchmarks/reports/results.md), [HTML](benchmarks/reports/index.html)).
+
+**Scaling, 305M model, BF16, synthetic data** (tokens/s, efficiency vs N × 1 GPU):
+
+| | 1 GPU | 2 GPUs | 4 GPUs (1 node) | 8 GPUs (2 nodes) |
+|---|---|---|---|---|
+| FSDP2, weak | 48,389 | 78,783 (0.81) | 157,251 (0.81) | **294,409 (0.76)** |
+| DDP, weak | 48,744 | 66,383 (0.68) | 117,358 (0.60) | 196,877 (0.50) |
+| DDP, strong (global batch fixed) | 49,691 | 79,705 (0.80) | 117,298 (0.59) | 124,251 (0.31) |
+
+![scaling efficiency](benchmarks/reports/scaling_summary_efficiency.png)
+
+**Main finding.** On these PCIe nodes, DDP's gradient all-reduce never overlapped backward compute.
+The profiler measured 0% overlap, and a plain-PyTorch reproduction outside this codebase shows the same.
+FSDP2 overlapped 72% of its communication on the same hardware. So FSDP2 was both lighter and 1.35–1.40×
+faster than DDP, the opposite of the usual expectation on NVLink machines. Halving DDP's bytes with a BF16
+all-reduce hook gave +20%. Amortizing them with accumulation and `no_sync` gave +43%.
+([§2 of the report](docs/engineering-report.md#2-multi-gpu-scaling))
+
+**Memory, DDP vs FSDP2 on 4 GPUs:** 1.42B params: 26.6 GiB vs 7.6 GiB per GPU. 2.78B params: DDP
+**OOM**, FSDP2 12.4 GiB.
+
+![memory](benchmarks/reports/ddp_vs_fsdp_memory.png)
+
+**Single GPU, 305M model:**
+
+| change | effect |
+|---|---|
+| BF16 autocast vs strict FP32 | 5.6× tokens/s (8.7k → 49.3k) |
+| `torch.compile` per block | +39% tokens/s, −13% memory |
+| activation checkpointing | −43% memory, −19% tokens/s; makes micro-batch 32 fit (OOM without) |
+| gradient accumulation vs AC for the same global batch | accumulation faster (50.3k vs 44.3k) and lighter |
+| DataLoader workers / pinned memory / CUDA prefetch | no effect (±0.3%): data wait < 1% of a step |
+| BF16 on a 1-layer toy model | *slower* than FP32 (launch-bound) |
+
+**Convergence (TinyStories, 77M model, 65.5M tokens):** FP32, BF16, BF16 + activation checkpointing,
+4-GPU DDP (with and without BF16 gradient comm) and 4-GPU FSDP2 reach val loss 2.0 at the same step and
+end within 0.0053 of each other (1.4606–1.4659). Wall-clock to the target: 336 s (1 GPU, FP32) vs 28 s
+(4 GPUs, BF16).
+
+![convergence](benchmarks/reports/convergence_val_vs_time.png)
+
+**Checkpoint and recovery (305M model, 4 GPUs):** a 3.67 GB DCP checkpoint saves in ~1.9 s. After a hard
+rank kill, the job resumes from the last valid checkpoint, and the recovered weights differ from an
+uninterrupted run by no more than two uninterrupted runs differ from each other (GPU kernels are not
+bitwise deterministic). On CPU, recovery is bitwise exact. `torchrun --max-restarts` recovery costs
+~31–34 s, mostly worker relaunch.
 
 ## Benchmark methodology
 

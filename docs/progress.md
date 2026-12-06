@@ -18,7 +18,7 @@ Status vocabulary: **HW** = hardware-validated (real GPU run, evidence linked), 
 | Single-GPU training, FP32 / BF16 / FP16 (+GradScaler) | HW | [precision](../benchmarks/results/precision/), [gpu_tests](../benchmarks/results/gpu_tests/) (job 64909030, 12/12) |
 | DDP over NCCL, 2 and 4 GPUs (one node) | HW | test_gpu.py 2-GPU equivalence; [scaling_weak](../benchmarks/results/scaling_weak/), [scaling_strong](../benchmarks/results/scaling_strong/) |
 | FSDP2 over NCCL, 2 and 4 GPUs, up to 2.78B params | HW | [scaling_weak_fsdp](../benchmarks/results/scaling_weak_fsdp/), [ddp_vs_fsdp](../benchmarks/results/ddp_vs_fsdp/) |
-| Multi-node (2 × 4 GPUs) DDP / FSDP2 via SLURM | MULTINODE_STATUS | MULTINODE_EVIDENCE |
+| Multi-node (2 × 4 GPUs) DDP / FSDP2 via SLURM | HW | [scaling_weak](../benchmarks/results/scaling_weak/), [scaling_weak_fsdp](../benchmarks/results/scaling_weak_fsdp/), [scaling_strong](../benchmarks/results/scaling_strong/), [comm (2 nodes)](../benchmarks/results/comm/a100_2node_8gpu.json) |
 | Gloo multi-process DDP / FSDP2 (2 and 4 ranks) | CPU | test_distributed.py (CI) |
 | DDP/FSDP vs single-process numerical equivalence | CPU + HW (2 GPUs) | test_distributed.py, test_gpu.py |
 | Gradient accumulation (+ `no_sync` / FSDP sync suppression) | HW | [memory](../benchmarks/results/memory/), [comm_volume](../benchmarks/results/comm_volume/) |
@@ -30,7 +30,7 @@ Status vocabulary: **HW** = hardware-validated (real GPU run, evidence linked), 
 | Worker crash → resume; torchrun auto-restart → resume | CPU + HW (4 GPUs) | test_distributed.py, [recovery](../benchmarks/results/recovery/) |
 | Cross-strategy resharding (FSDP checkpoint → DDP / single) | CPU | test_distributed.py |
 | Profiling: trace, NCCL kernel time, comm/compute overlap | HW | [profile](../benchmarks/results/profile/) |
-| NCCL collective bandwidth benchmark | HW (1 node) | [comm](../benchmarks/results/comm/) |
+| NCCL collective bandwidth benchmark | HW (1 and 2 nodes) | [comm](../benchmarks/results/comm/) |
 | Convergence on real text (TinyStories) across precision/strategy | HW | [convergence](../benchmarks/results/convergence/) |
 | SLURM orchestration: render/submit/status/logs/diagnose | HW (Amarel) | all jobs above; test_tooling.py |
 | Tensor / pipeline / sequence parallelism, HSDP | N/I | [limitations](limitations.md) |

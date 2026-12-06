@@ -96,7 +96,7 @@ model step. [datapipe/suite_summary.json](../benchmarks/results/datapipe/suite_s
 
 ## 2. Multi-GPU scaling
 
-All on one node of 4 × A100-PCIE-40GB, medium model (305M), BF16, synthetic data, 3 repeats each.
+Single node first: 4 × A100-PCIE-40GB, medium model (305M), BF16, synthetic data, 3 repeats each.
 Efficiency = (N-GPU tokens/s) ÷ (N × 1-GPU tokens/s). The runner checks that the per-GPU (weak) or
 global (strong) workload is identical across variants before reporting efficiency.
 
@@ -183,7 +183,28 @@ left to amortize over and efficiency matches weak scaling (0.59).
 - For FSDP, reduce-scattering every micro-step instead of once costs 12% throughput and saves
   0.85 GiB (unsharded gradients are not held across micro-steps).
 
-MULTINODE_PLACEHOLDER
+**Two nodes (8 GPUs).** Same suites, extended to 2 nodes × 4 A100 over HDR InfiniBand, launched as one
+`torchrun` per node via `srun`. The cross-node collective benchmark peaks at 12.3 GB/s bus bandwidth for
+all three collectives ([comm/a100_2node_8gpu.json](../benchmarks/results/comm/a100_2node_8gpu.json)),
+about half of HDR's 25 GB/s line rate. A plausible reason is that two of the four GPUs reach the NIC
+across the CPU interconnect (`SYS` in the topology). NCCL's network transport logs were not captured
+for that job, so this is a hypothesis.
+
+| | 1 GPU | 4 GPUs (1 node) | 8 GPUs (2 nodes) | 8-GPU step |
+|---|---|---|---|---|
+| DDP, weak | 48,744 tok/s | 117,358 (eff 0.60) | 196,877 (eff 0.50) | 333 ms |
+| FSDP2, weak | 48,389 | 157,251 (eff 0.81) | 294,409 (eff **0.76**) | 223 ms |
+| DDP, strong (global batch 32 × 1024) | 49,691 | 117,298 (eff 0.59) | 124,251 (eff 0.31) | 264 ms |
+
+- FSDP2 loses only 5 points of efficiency going from one node to two. Its per-block collectives keep
+  overlapping with compute when the slowest link becomes InfiniBand.
+- DDP's exposed all-reduce grows from ~111 ms to ~165 ms per step once it spans the network (step
+  168 → 333 ms).
+- Strong scaling with DDP stops paying off: 8 GPUs are only 6% faster than 4. Per-GPU compute halves
+  (micro-batch 4) while the full gradient all-reduce, now cross-node, stays the same size.
+- Raw data: [scaling_weak](../benchmarks/results/scaling_weak/suite_summary.json),
+  [scaling_weak_fsdp](../benchmarks/results/scaling_weak_fsdp/suite_summary.json),
+  [scaling_strong](../benchmarks/results/scaling_strong/suite_summary.json).
 
 ## 3. DDP vs FSDP: memory/communication trade-off
 
@@ -298,7 +319,8 @@ resharding after forward bought 9% speed for 9% memory.
 
 **How efficiently did training scale?**
 On one node: DDP 0.60 (weak) and 0.59 (strong) at 4 GPUs. FSDP2 0.81 (weak) at 4 GPUs. DDP with 4×
-accumulation 0.86. MULTINODE_ANSWER
+accumulation 0.86. Across 2 nodes (8 GPUs): FSDP2 0.76, DDP 0.50 (weak) and 0.31 (strong). The best
+measured configuration, FSDP2 on 8 GPUs, trained at 6.1× the 1-GPU rate.
 
 **Did infrastructure changes preserve convergence?**
 Yes, within single-seed resolution. FP32, BF16, BF16 + activation checkpointing, 4-GPU DDP (with and
