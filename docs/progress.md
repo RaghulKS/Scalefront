@@ -37,9 +37,9 @@ Status vocabulary: **HW** = hardware-validated (real GPU run, evidence linked), 
 | Asynchronous checkpointing, meta-device init | N/I | [limitations](limitations.md) |
 
 Source provenance: each run records `git_sha` (`<sha> clean|dirty` of the synced tree) in `summary.json`.
-The 4-GPU convergence variants ran from three consecutive commits (fe5b20d, 8fc7865, 2d720ed) because
-code was synced while the job ran. Those commits differ only in `report.py` and scripts, not in any
-training code.
+The 4-GPU convergence variants ran from three consecutive commits (recorded as fe5b20d, 8fc7865, 2d720ed;
+see the mapping below) because code was synced while the job ran. Those commits differ only in
+`report.py` and scripts, not in any training code.
 
 ## Debugging log (real issues found during development)
 1. **torchrun restart: gloo `Connection refused` in the restarted worker group (misdiagnosed once).**
@@ -81,5 +81,24 @@ training code.
 ## Next actions
 See docs/implementation-plan.md.
 
-## Commit SHA rewrite (2026-12-06)
-History was rewritten once (author identity normalized, trailers removed; timestamps preserved), which changed every SHA. Runs that recorded the pre-rewrite source commit `0d4f3188324c83ebf9e6acf96a9c6d64d0141f9b` correspond to `f2a6bcdc22d4ba426e08d00fd65709e39b2483ec` (same tree). Earlier runs (precision: 5 runs, baseline_cpu: 1 run, gpu_tests) predate SHA recording and ran from the tree of `fix(tests): single-process GPU tests silently ran on CPU` plus later tracked edits synced mid-suite.
+## Commit SHA mapping (history rewrites)
+The history was rewritten twice before publication. The first rewrite (2026-12-06) normalized author
+identity and removed trailers. The second (2026-12-07) folded small result/doc commits into their
+neighbours (each squashed commit carries the timestamp of its last original commit) and replaced the
+cluster username in `CLAUDE.md` with `$USER`. A later rewrite assigned approximate milestone dates from
+November 1 through December 7, 2026 as a retrospective schedule.
+The original Git commit dates span December 6 and 7. Runs record the
+source commit in `summary.json` (`meta.git_sha`). Those SHAs map to the published history as
+follows. The trees are identical except for that one redacted line in `CLAUDE.md`.
+
+| recorded in results | published commit | runs |
+|---|---|---|
+| `0d4f318` | `21eb76caf0fb` | precision (bf16, fp16), baseline_cpu, memory and datapipe (first variants), 1-GPU fp32 convergence |
+| `b8a4188` | `fde5142fddc2` | memory and datapipe (remaining variants) |
+| `013f7e7` | `96416e711234` | 1-GPU bf16 convergence, single-node scaling_weak / scaling_strong / scaling_weak_fsdp |
+| `206ee69` | `6b9c0465441d` | ddp_vs_fsdp, optimizations, single-node comm |
+| `fe5b20d` | `80ac65071f93` | 4-GPU DDP convergence, DDP and FSDP2 profiles |
+| `8fc7865` | `b4dc8b1f2c52` | 4-GPU FSDP2 convergence, CPU recovery dry run |
+| `2d720ed` | `ee2c8293753b` | 4-GPU bf16-comm convergence, comm_volume, recovery, DDP diagnostics, all 2-node runs |
+
+Runs with `git_sha: null` (5 precision runs, 1 baseline_cpu run) predate commit recording.
