@@ -1,0 +1,68 @@
+index, name, memory.used [MiB], utilization.gpu [%]
+0, NVIDIA A100-PCIE-40GB, 22322 MiB, 100 %
+1, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+2, NVIDIA A100-PCIE-40GB, 18004 MiB, 100 %
+3, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+[bench] datapipe/w0_nopin rep 0
+[bench]   -> ok in 42s
+[bench] datapipe/w0_nopin rep 1
+[bench]   -> ok in 20s
+[bench] datapipe/w0_nopin rep 2
+[bench]   -> ok in 14s
+[bench] datapipe/w0_pin rep 0
+[bench]   -> ok in 19s
+[bench] datapipe/w0_pin rep 1
+[bench]   -> ok in 14s
+[bench] datapipe/w0_pin rep 2
+[bench]   -> ok in 19s
+[bench] datapipe/w2_pin rep 0
+[bench]   -> ok in 15s
+[bench] datapipe/w2_pin rep 1
+[bench]   -> ok in 20s
+[bench] datapipe/w2_pin rep 2
+[bench]   -> ok in 14s
+[bench] datapipe/w4_pin rep 0
+[bench]   -> ok in 20s
+[bench] datapipe/w4_pin rep 1
+[bench]   -> ok in 14s
+[bench] datapipe/w4_pin rep 2
+[bench]   -> ok in 20s
+[bench] datapipe/w4_pin_blocking rep 0
+[bench]   -> ok in 14s
+[bench] datapipe/w4_pin_blocking rep 1
+[bench]   -> ok in 17s
+[bench] datapipe/w4_pin_blocking rep 2
+[bench]   -> ok in 15s
+[bench] datapipe/w4_pin_cudaprefetch rep 0
+[bench]   -> ok in 14s
+[bench] datapipe/w4_pin_cudaprefetch rep 1
+[bench]   -> ok in 17s
+[bench] datapipe/w4_pin_cudaprefetch rep 2
+[bench]   -> ok in 16s
+[bench] datapipe/w8_pin_cudaprefetch rep 0
+[bench]   -> ok in 18s
+[bench] datapipe/w8_pin_cudaprefetch rep 1
+[bench]   -> ok in 16s
+[bench] datapipe/w8_pin_cudaprefetch rep 2
+[bench]   -> ok in 16s
+[bench] datapipe/w4_breakdown rep 0
+[bench]   -> ok in 15s
+[bench] datapipe/w4_breakdown rep 1
+[bench]   -> ok in 18s
+[bench] datapipe/w4_breakdown rep 2
+[bench]   -> ok in 16s
+[bench] datapipe/w0_breakdown rep 0
+[bench]   -> ok in 18s
+[bench] datapipe/w0_breakdown rep 1
+[bench]   -> ok in 16s
+[bench] datapipe/w0_breakdown rep 2
+[bench]   -> ok in 17s
+                w0_nopin: ok 3/3  tok/s=174208
+                  w0_pin: ok 3/3  tok/s=174127
+                  w2_pin: ok 3/3  tok/s=174033
+                  w4_pin: ok 3/3  tok/s=174067
+         w4_pin_blocking: ok 3/3  tok/s=173727
+     w4_pin_cudaprefetch: ok 3/3  tok/s=173798
+     w8_pin_cudaprefetch: ok 3/3  tok/s=173872
+            w4_breakdown: ok 3/3  tok/s=173523
+            w0_breakdown: ok 3/3  tok/s=171768

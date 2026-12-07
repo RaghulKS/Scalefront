@@ -1,0 +1,26 @@
+index, name, memory.used [MiB], utilization.gpu [%]
+0, NVIDIA A100-PCIE-40GB, 591 MiB, 40 %
+1, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+2, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+3, NVIDIA A100-PCIE-40GB, 591 MiB, 40 %
+[bench] baseline_cpu/cpu_fp32 rep 0
+[bench]   -> ok in 16s
+[bench] baseline_cpu/cpu_fp32 rep 1
+[bench]   -> ok in 8s
+[bench] baseline_cpu/cpu_fp32 rep 2
+[bench]   -> ok in 12s
+[bench] baseline_cpu/gpu_fp32 rep 0
+[bench]   -> ok in 12s
+[bench] baseline_cpu/gpu_fp32 rep 1
+[bench]   -> ok in 7s
+[bench] baseline_cpu/gpu_fp32 rep 2
+[bench]   -> ok in 8s
+[bench] baseline_cpu/gpu_bf16 rep 0
+[bench]   -> ok in 9s
+[bench] baseline_cpu/gpu_bf16 rep 1
+[bench]   -> ok in 10s
+[bench] baseline_cpu/gpu_bf16 rep 2
+[bench]   -> ok in 8s
+                cpu_fp32: ok 3/3  tok/s=129770
+                gpu_fp32: ok 3/3  tok/s=363573
+                gpu_bf16: ok 3/3  tok/s=319688

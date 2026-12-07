@@ -1,0 +1,27 @@
+{
+ "comm_kernel_ms": 700.180841796875,
+ "compute_kernel_ms": 724.6555087890625,
+ "overlap_ms": 505.2246572265625,
+ "exposed_comm_ms": 194.9561845703125,
+ "overlap_fraction": 0.7215630977991397,
+ "n_comm_kernels": 232,
+ "n_compute_kernels": 8751,
+ "per_collective": {
+  "AllGatherV_RING_LL": {
+   "kernel_ms": 0.0143037109375,
+   "overlap_fraction": 0.0
+  },
+  "AllGather_RING_LL": {
+   "kernel_ms": 283.4371044921875,
+   "overlap_fraction": 0.8069459509823255
+  },
+  "AllReduce_Sum_f32_RING_LL": {
+   "kernel_ms": 0.372001953125,
+   "overlap_fraction": 0.0
+  },
+  "ReduceScatter_Sum_f32_RING_LL": {
+   "kernel_ms": 416.357431640625,
+   "overlap_fraction": 0.6641078371265899
+  }
+ }
+}

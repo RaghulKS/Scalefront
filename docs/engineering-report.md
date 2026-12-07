@@ -33,7 +33,7 @@ Synthetic tokens for throughput, TinyStories (GPT-2 BPE) for convergence.
 - [precision/suite_summary.json](../benchmarks/results/precision/suite_summary.json)
 
 **Negative result, tiny model** ([baseline_cpu](../benchmarks/results/baseline_cpu/suite_summary.json)):
-on the 1-layer `tiny` preset, BF16 on the GPU is *slower* than FP32 (319.7k vs 363.6k tok/s, MFU < 2%).
+on the 2-layer, 172k-parameter `tiny` preset, BF16 on the GPU is *slower* than FP32 (319.7k vs 363.6k tok/s, MFU < 2%).
 The kernels are too small to be compute-bound, so autocast's extra cast kernels are pure overhead.
 Mixed precision helps when matmuls dominate, not by default.
 
@@ -64,8 +64,9 @@ CUDA-event breakdown per optimizer step (`timing=breakdown`):
 | backward | 57.4 ms | 57.4 ms |
 | optimizer | 2.4 ms | 2.4 ms |
 
-All nine input-pipeline variants (0–8 workers, pinned or not, blocking or not, CUDA side-stream prefetch)
-land within **0.3%** of each other (173.5k–174.2k tok/s). Even with no workers, data loading is about 1% of
+The seven input-pipeline variants timed normally (0–8 workers, pinned or not, blocking or not, CUDA
+side-stream prefetch) land within **0.3%** of each other (173.7k–174.2k tok/s). The two `timing=breakdown`
+variants are 0.3–1.4% slower than their basic-timed counterparts because of the extra event syncs. Even with no workers, data loading is about 1% of
 the step. The workload is compute-bound and the pipeline optimizations have nothing to hide. This is a
 negative result. It would change with real tokenization on the fly, slow storage, or a much faster
 model step. [datapipe/suite_summary.json](../benchmarks/results/datapipe/suite_summary.json)
@@ -82,11 +83,11 @@ model step. [datapipe/suite_summary.json](../benchmarks/results/datapipe/suite_s
 | mb 32 + AC | 44,294 | 27.32 | AC makes it fit |
 | mb 8 × 4 accumulation | 50,307 | 17.72 | same global batch as mb 32 |
 
-- Activation checkpointing cut peak memory 43% at micro-batch 8 for a 19% throughput cost. Repeating the
-  whole forward would cost more: forward is about 36% of the step in the breakdown above, which predicts
-  roughly −27%. The measured cost is lower because only the Transformer blocks are recomputed. The
-  embedding, final norm, the 50k-vocabulary LM head and the loss run once (checkpoint granularity is one
-  block). This is an explanation consistent with the code, not a separately measured split.
+- Activation checkpointing cut peak memory 43% at micro-batch 8 for a 19% throughput cost. That is less
+  than "one extra forward" would suggest, plausibly because only the Transformer blocks are recomputed.
+  The embedding, final norm, the 50k-vocabulary LM head and the loss run once (checkpoint granularity is
+  one block). The medium model's forward/backward split was not measured, so this is an explanation
+  consistent with the code, not a measured decomposition.
 - For the global batch of 32 sequences, **gradient accumulation beats activation checkpointing**:
   8 × 4 accumulation runs at 50.3k tok/s with 17.7 GiB, while 32 + AC runs at 44.3k tok/s with
   27.3 GiB. Accumulation costs no extra FLOPs. AC costs a forward pass. AC is the right tool only when
@@ -97,8 +98,9 @@ model step. [datapipe/suite_summary.json](../benchmarks/results/datapipe/suite_s
 ## 2. Multi-GPU scaling
 
 Single node first: 4 × A100-PCIE-40GB, medium model (305M), BF16, synthetic data, 3 repeats each.
-Efficiency = (N-GPU tokens/s) ÷ (N × 1-GPU tokens/s). The runner checks that the per-GPU (weak) or
-global (strong) workload is identical across variants before reporting efficiency.
+Efficiency = (N-GPU tokens/s) ÷ (N × 1-GPU tokens/s). The runner records whether the per-GPU (weak) or
+global (strong) workload is identical across variants (`workload_invariant_ok`, true in every scaling
+suite).
 
 | | 1 GPU | 2 GPUs | 4 GPUs |
 |---|---|---|---|
@@ -136,9 +138,11 @@ What was checked
     [script](../scripts/ddp_overlap_repro.py)): plain PyTorch DDP over 16 Linear layers (268M parameters),
     with no Scalefront model, trainer or data. Overlap is 0% with default options,
     `gradient_as_bucket_view` on and off, and `static_graph=True`. Step time is the sum of the parts:
-    67 ms of compute plus 104 ms of all-reduce = 173 ms, against 75 ms without DDP.
+    67.5 ms of compute plus 104.3 ms of all-reduce ≈ 172 ms, against a measured 173.8 ms (75 ms
+    without DDP).
   - In the FSDP2 trace on the same nodes, the *backward* reduce-scatters overlap 67% with compute (forward
-    all-gathers 81%). Collectives issued during backward can overlap here.
+    all-gathers 81%;
+    [trace_analysis_rank0.json](../benchmarks/results/profile/fsdp_medium_4gpu/trace_analysis_rank0.json)). Collectives issued during backward can overlap here.
 
   **Conclusion:** in this environment (PyTorch 2.15.0+cu132, NCCL 2.30.7, A100 PCIe with SHM transport),
   DDP's reducer serializes its all-reduces with backward compute. That is reproducible with plain
@@ -181,12 +185,14 @@ left to amortize over and efficiency matches weak scaling (0.59).
   the same configuration drops to 120k. Sync suppression is worth +43% here. The price is a 4×
   larger global batch, which is an optimization decision, not a free systems win.
 - For FSDP, reduce-scattering every micro-step instead of once costs 12% throughput and saves
-  0.85 GiB (unsharded gradients are not held across micro-steps).
+  0.84 GiB (unsharded gradients are not held across micro-steps).
 
-**Two nodes (8 GPUs).** Same suites, extended to 2 nodes × 4 A100 over HDR InfiniBand, launched as one
+**Two nodes (8 GPUs).** Same suites, extended to 2 nodes × 4 A100 over InfiniBand (node feature `hdr`,
+[node_features](../benchmarks/results/comm/node_features_gpuk002_gpuk006.txt)), launched as one
 `torchrun` per node via `srun`. The cross-node collective benchmark peaks at 12.3 GB/s bus bandwidth for
 all three collectives ([comm/a100_2node_8gpu.json](../benchmarks/results/comm/a100_2node_8gpu.json)),
-about half of HDR's 25 GB/s line rate. A plausible reason is that two of the four GPUs reach the NIC
+about half of the 25 GB/s line rate of HDR (200 Gb/s), assuming the `hdr` feature means one HDR link per
+node (link rate not read on these nodes). A plausible reason is that two of the four GPUs reach the NIC
 across the CPU interconnect (`SYS` in the topology). NCCL's network transport logs were not captured
 for that job, so this is a hypothesis.
 
@@ -248,9 +254,9 @@ expected run-to-run spread
 | 1 GPU, BF16 + activation checkpointing | 1.4620 | 1.4770 | 141,613 | 94 s |
 | 4 GPUs, DDP, BF16 | 1.4622 | 1.4773 | 412,302 | 33 s |
 | 4 GPUs, DDP, BF16 + BF16 gradient all-reduce | 1.4645 | 1.4791 | 477,320 | 28 s |
-| 4 GPUs, FSDP2, BF16 | 1.4659 | 1.4793 | 476,696 | 29 s |
+| 4 GPUs, FSDP2, BF16 | 1.4659 | 1.4793 | 476,696 | 28 s |
 
-- All six variants reach validation loss 2.0 at the same evaluation (step 400) and end within 0.0053 of
+- All six variants reach validation loss 2.0 at the same evaluation (step 400) and end within 0.0054 of
   each other. BF16, activation checkpointing, DDP, FSDP2 and BF16 gradient communication did not
   measurably change what the model learned. They changed how long it took: 336 s on one GPU in FP32,
   28 s on four GPUs with BF16 (12×).
@@ -278,14 +284,16 @@ checkpoint every 40, rank 1 hard-killed (`os._exit`) after step 100
 
 - **Correctness.** On GPU two *uninterrupted* identical runs already differ by ~1e-2 after 120 steps,
   because attention and embedding backward use atomics. Recovered runs differ from the reference by the
-  same amount, so recovery is indistinguishable from run-to-run noise. On CPU, where kernels are
-  deterministic, the same experiment is bitwise exact (also in `test_distributed.py`).
+  same amount (DDP 1.04e-2 vs 9.9e-3, FSDP2 9.8e-3 vs 1.06e-2), so recovery error is at the level of
+  run-to-run noise. On CPU, where kernels are deterministic, the same experiment (2 ranks, tiny model) is
+  bitwise exact ([recovery_cpu](../benchmarks/results/recovery_cpu/ddp_tiny_2rank_cpu.json)). The
+  multi-process crash/restart tests in `test_distributed.py` check 1e-6.
 - **Cost.** Saving 3.67 GB takes ~1.9 s (≈ 1.9 GB/s to node-local `/tmp`; shared GPFS scratch was not measured). At the deliberately aggressive
   40-step interval that is ~22% overhead (8.5 s of training per save). At a 500-step interval it would
   be ~2%. Choose the interval from failure rate × lost work vs save cost.
 - **Automatic restart** costs ~31–34 s beyond the uninterrupted run. Lost work (20 steps ≈ 4 s) and
-  checkpoint read (2–3 s) are a small part of that. Most of it is relaunching the workers: Python and
-  CUDA initialization, NCCL communicator setup and model construction. A larger cluster pays the same
+  checkpoint read (2–3 s) are a small part of that. The remaining ~25 s was not broken down further.
+  It covers relaunching the workers (Python and CUDA initialization, NCCL setup, model construction). A larger cluster pays the same
   per-restart cost plus rescheduling.
 
 ## 6. Answers
@@ -295,7 +303,8 @@ On one GPU in FP32, tensor-core-less matmuls (77% of the FP32 peak, compute-boun
 non-matmul work and kernel launches that tensor cores don't accelerate (27% MFU). `torch.compile`
 recovered a large part of that (+39%). On 4 GPUs with DDP, the exposed gradient all-reduce over PCIe and
 host shared memory: about 40% of every step. With FSDP2 it was the ~28% of communication that stays
-exposed. Not the input pipeline: data loading is under 1% of a step in every configuration measured.
+exposed. Not the input pipeline: data wait was ≈ 1% of a step for the 77M model even with no workers.
+(It reaches ~15% only on the toy 172k-parameter model, where the GPU step is 5.6 ms.)
 
 **Which optimization helped most?**
 BF16 mixed precision: 5.6× over strict FP32 on one GPU, with unchanged convergence. Next: `torch.compile`
@@ -325,7 +334,7 @@ measured configuration, FSDP2 on 8 GPUs, trained at 6.1× the 1-GPU rate.
 **Did infrastructure changes preserve convergence?**
 Yes, within single-seed resolution. FP32, BF16, BF16 + activation checkpointing, 4-GPU DDP (with and
 without BF16 gradient all-reduce) and 4-GPU FSDP2 all reached val loss 2.0 at the same step and ended
-within 0.0053 of each other.
+within 0.0054 of each other.
 
 **What would need to change for substantially larger clusters?**
 See §7. Most important given these results: communication topology awareness (HSDP), faster failure

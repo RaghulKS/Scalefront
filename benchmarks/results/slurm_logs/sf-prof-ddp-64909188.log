@@ -1,0 +1,14 @@
+[sbatch] job=64909188 nodes=gpuk006 (1) gpus/node=4 master=gpuk006:29188
+[scalefront] ddp world=4 nodes=1 backend=nccl device=cuda:0 precision=bf16 params=305.43M global_batch=32x1024 tokens
+step      5 | loss 11.0208 | lr 1.80e-04 | gnorm 3.136 | 84,873 tok/s | 386.1 ms/step | peak 17.71 GiB
+USDT:2026-12-06 22:56:27 1616763:1616763 SyncActivityProfilerHandler.cpp:39] profiler_startUSDT:2026-12-06 22:56:27 1616766:1616766 SyncActivityProfilerHandler.cpp:39] profiler_startUSDT:2026-12-06 22:56:27 1616764:1616764 SyncActivityProfilerHandler.cpp:39] profiler_startUSDT:2026-12-06 22:56:27 1616765:1616765 SyncActivityProfilerHandler.cpp:39] profiler_start
+
+
+
+step     10 | loss 10.9832 | lr 3.00e-04 | gnorm 2.361 | 115,876 tok/s | 282.8 ms/step | peak 17.71 GiB
+USDT:2026-12-06 22:56:28 1616765:1616765 SyncActivityProfilerHandler.cpp:46] profiler_stopUSDT:2026-12-06 22:56:28 1616764:1616764 SyncActivityProfilerHandler.cpp:46] profiler_stop
+
+USDT:2026-12-06 22:56:28 1616763:1616763 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-06 22:56:28 1616766:1616766 SyncActivityProfilerHandler.cpp:46] profiler_stop
+step     15 | loss 10.9824 | lr 3.00e-05 | gnorm 3.724 | 22,414 tok/s | 1461.9 ms/step | peak 17.71 GiB
+[done] steps=15 final_loss=10.98238754272461 val=None median_tok/s=69144.8349645703

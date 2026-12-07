@@ -1,0 +1,45 @@
+GPU 0: NVIDIA A100-PCIE-40GB (UUID: GPU-ed281a05-2b5b-d6a0-1def-69df122061b7)
+GPU 1: NVIDIA A100-PCIE-40GB (UUID: GPU-44ca503f-ed7f-8567-6e49-ddbefcbc33ab)
+GPU 2: NVIDIA A100-PCIE-40GB (UUID: GPU-84bc9e4e-a940-c091-a18d-7cc3f52a729a)
+GPU 3: NVIDIA A100-PCIE-40GB (UUID: GPU-69a06549-3a82-c5b1-e7f9-84f0383863d6)
+W1206 23:43:38.162000 1635778 /scache/scratch/$USER/scalefront/.venv/lib/python3.11/site-packages/torch/distributed/run.py:982] 
+W1206 23:43:38.162000 1635778 /scache/scratch/$USER/scalefront/.venv/lib/python3.11/site-packages/torch/distributed/run.py:982] *****************************************
+W1206 23:43:38.162000 1635778 /scache/scratch/$USER/scalefront/.venv/lib/python3.11/site-packages/torch/distributed/run.py:982] Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+W1206 23:43:38.162000 1635778 /scache/scratch/$USER/scalefront/.venv/lib/python3.11/site-packages/torch/distributed/run.py:982] *****************************************
+no_ddp {"step_ms": 74.84600343741477}
+USDT:2026-12-06 23:43:58 1635874:1635874 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-06 23:43:58 1635872:1635872 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-06 23:43:58 1635871:1635871 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-06 23:43:58 1635873:1635873 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-06 23:43:58 1635871:1635871 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-06 23:43:58 1635872:1635872 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-06 23:43:58 1635873:1635873 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-06 23:43:58 1635874:1635874 SyncActivityProfilerHandler.cpp:46] profiler_stop
+default {"step_ms": 173.77887112088501, "comm_kernel_ms": 312.8507783203125, "compute_kernel_ms": 202.354767578125, "overlap_ms": 0.0, "exposed_comm_ms": 312.8507783203125, "overlap_fraction": 0.0, "n_comm_kernels": 51, "n_compute_kernels": 609}
+USDT:2026-12-06 23:44:02 1635874:1635874 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-06 23:44:02 1635872:1635872 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-06 23:44:02 1635873:1635873 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-06 23:44:02 1635871:1635871 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-06 23:44:03 1635874:1635874 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-06 23:44:03 1635872:1635872 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-06 23:44:03 1635873:1635873 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-06 23:44:03 1635871:1635871 SyncActivityProfilerHandler.cpp:46] profiler_stop
+no_bucket_view {"step_ms": 173.59895706176758, "comm_kernel_ms": 310.4770234375, "compute_kernel_ms": 202.525927734375, "overlap_ms": 0.0, "exposed_comm_ms": 310.4770234375, "overlap_fraction": 0.0, "n_comm_kernels": 51, "n_compute_kernels": 609}
+USDT:2026-12-06 23:44:07 1635871:1635871 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-06 23:44:07 1635874:1635874 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-06 23:44:07 1635872:1635872 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-06 23:44:07 1635873:1635873 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-06 23:44:07 1635874:1635874 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-06 23:44:07 1635872:1635872 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-06 23:44:07 1635873:1635873 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-06 23:44:07 1635871:1635871 SyncActivityProfilerHandler.cpp:46] profiler_stop
+bucket_view {"step_ms": 172.65744097530842, "comm_kernel_ms": 312.3593994140625, "compute_kernel_ms": 203.2328349609375, "overlap_ms": 0.0, "exposed_comm_ms": 312.3593994140625, "overlap_fraction": 0.0, "n_comm_kernels": 51, "n_compute_kernels": 609}
+USDT:2026-12-06 23:44:11 1635872:1635872 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-06 23:44:11 1635874:1635874 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-06 23:44:11 1635871:1635871 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-06 23:44:11 1635873:1635873 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-06 23:44:12 1635873:1635873 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-06 23:44:12 1635874:1635874 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-06 23:44:12 1635872:1635872 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-06 23:44:12 1635871:1635871 SyncActivityProfilerHandler.cpp:46] profiler_stop
+static_graph {"step_ms": 171.84902699664235, "comm_kernel_ms": 313.4925849609375, "compute_kernel_ms": 204.316005859375, "overlap_ms": 0.0, "exposed_comm_ms": 313.4925849609375, "overlap_fraction": 0.0, "n_comm_kernels": 51, "n_compute_kernels": 609}

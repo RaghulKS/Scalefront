@@ -1,0 +1,27 @@
+[multinode] scaling_strong/ddp_8gpu_2node rep 0 on gpuk[002,006]: train -c configs/training/bench_medium.yaml -s strategy=ddp -s micro_batch_size=8 -s micro_batch_size=4 -s grad_accum_steps=1 -s out_dir=benchmarks/results/scaling_strong -s run_name=ddp_8gpu_2node/rep0 -s seed=1234
+[scalefront] ddp world=8 nodes=2 backend=nccl device=cuda:0 precision=bf16 params=305.43M global_batch=32x1024 tokens
+step     10 | loss 11.0045 | lr 3.00e-04 | gnorm 2.509 | 98,517 tok/s | 332.6 ms/step | peak 11.38 GiB
+step     20 | loss 10.9447 | lr 2.74e-04 | gnorm 9.810 | 124,195 tok/s | 263.8 ms/step | peak 11.38 GiB
+step     30 | loss 10.7122 | lr 2.07e-04 | gnorm 1.496 | 124,150 tok/s | 263.9 ms/step | peak 11.38 GiB
+step     40 | loss 10.3575 | lr 1.23e-04 | gnorm 1.364 | 124,258 tok/s | 263.7 ms/step | peak 11.38 GiB
+step     50 | loss 10.1114 | lr 5.58e-05 | gnorm 0.922 | 124,296 tok/s | 263.6 ms/step | peak 11.38 GiB
+step     60 | loss 9.9648 | lr 3.00e-05 | gnorm 0.679 | 124,243 tok/s | 263.7 ms/step | peak 11.38 GiB
+[done] steps=60 final_loss=9.964757919311523 val=None median_tok/s=124250.68798264061
+[multinode] scaling_strong/ddp_8gpu_2node rep 1 on gpuk[002,006]: train -c configs/training/bench_medium.yaml -s strategy=ddp -s micro_batch_size=8 -s micro_batch_size=4 -s grad_accum_steps=1 -s out_dir=benchmarks/results/scaling_strong -s run_name=ddp_8gpu_2node/rep1 -s seed=1234
+[scalefront] ddp world=8 nodes=2 backend=nccl device=cuda:0 precision=bf16 params=305.43M global_batch=32x1024 tokens
+step     10 | loss 11.0045 | lr 3.00e-04 | gnorm 2.504 | 101,728 tok/s | 322.1 ms/step | peak 11.38 GiB
+step     20 | loss 10.9447 | lr 2.74e-04 | gnorm 9.091 | 124,049 tok/s | 264.2 ms/step | peak 11.38 GiB
+step     30 | loss 10.7111 | lr 2.07e-04 | gnorm 1.593 | 124,248 tok/s | 263.7 ms/step | peak 11.38 GiB
+step     40 | loss 10.3539 | lr 1.23e-04 | gnorm 2.740 | 124,262 tok/s | 263.7 ms/step | peak 11.38 GiB
+step     50 | loss 10.1062 | lr 5.58e-05 | gnorm 0.886 | 124,285 tok/s | 263.7 ms/step | peak 11.38 GiB
+step     60 | loss 9.9643 | lr 3.00e-05 | gnorm 0.742 | 124,273 tok/s | 263.7 ms/step | peak 11.38 GiB
+[done] steps=60 final_loss=9.964252471923828 val=None median_tok/s=124267.26871543517
+[multinode] scaling_strong/ddp_8gpu_2node rep 2 on gpuk[002,006]: train -c configs/training/bench_medium.yaml -s strategy=ddp -s micro_batch_size=8 -s micro_batch_size=4 -s grad_accum_steps=1 -s out_dir=benchmarks/results/scaling_strong -s run_name=ddp_8gpu_2node/rep2 -s seed=1234
+[scalefront] ddp world=8 nodes=2 backend=nccl device=cuda:0 precision=bf16 params=305.43M global_batch=32x1024 tokens
+step     10 | loss 11.0045 | lr 3.00e-04 | gnorm 2.506 | 99,622 tok/s | 328.9 ms/step | peak 11.38 GiB
+step     20 | loss 10.9450 | lr 2.74e-04 | gnorm 15.321 | 124,072 tok/s | 264.1 ms/step | peak 11.38 GiB
+step     30 | loss 10.7167 | lr 2.07e-04 | gnorm 1.755 | 124,181 tok/s | 263.9 ms/step | peak 11.38 GiB
+step     40 | loss 10.3624 | lr 1.23e-04 | gnorm 1.976 | 124,158 tok/s | 263.9 ms/step | peak 11.38 GiB
+step     50 | loss 10.1018 | lr 5.58e-05 | gnorm 0.656 | 124,192 tok/s | 263.8 ms/step | peak 11.38 GiB
+step     60 | loss 9.9669 | lr 3.00e-05 | gnorm 0.702 | 124,187 tok/s | 263.9 ms/step | peak 11.38 GiB
+[done] steps=60 final_loss=9.966903686523438 val=None median_tok/s=124183.79154495941

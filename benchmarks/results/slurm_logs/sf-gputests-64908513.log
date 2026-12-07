@@ -1,0 +1,226 @@
+        hostname: gpuk003.amarel.rutgers.edu
+          python: 3.11.18
+        platform: Linux-5.14.0-570.134.1.el9_6.x86_64-x86_64-with-glibc2.34
+           torch: 2.15.0+cu132
+    cuda_runtime: 13.2
+         git_sha: None
+       git_dirty: False
+    slurm_job_id: 64908513
+  slurm_nodelist: gpuk003
+       cpu_count: 32
+            gpus: ['NVIDIA A100-PCIE-40GB', 'NVIDIA A100-PCIE-40GB']
+            nccl: 2.30.7
+          driver: 580.126.09
+  cuda_available: True
+       gpu_count: 2
+  bf16_supported: True
+  nccl_available: True
+  gloo_available: True
+ fsdp2_available: True
+           slurm: {'SLURM_GPUS_ON_NODE': '2', 'SLURM_JOB_PARTITION': 'gpu', 'SLURM_CPUS_PER_TASK': '8', 'SLURM_NTASKS': '1', 'SLURM_NNODES': '1', 'SLURM_JOB_ID': '64908513', 'SLURM_JOB_NODELIST': 'gpuk003'}
+    torchrun_env: {}
+      nvidia_smi: True
+          sbatch: True
+         devices: [{'index': 0, 'name': 'NVIDIA A100-PCIE-40GB', 'capability': '8.0', 'memory_gib': 39.5}, {'index': 1, 'name': 'NVIDIA A100-PCIE-40GB', 'capability': '8.0', 'memory_gib': 39.5}]
+         p2p_0_1: True
+        topology:
+	[4mGPU0	GPU1	GPU2	GPU3	NIC0	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	NODE	SYS	SYS	SYS	8-11	0		N/A
+GPU1	NODE	 X 	SYS	SYS	SYS	8-11	0		N/A
+GPU2	SYS	SYS	 X 	NODE	NODE	16-19	1		N/A
+GPU3	SYS	SYS	NODE	 X 	NODE	16-19	1		N/A
+NIC0	SYS	SYS	NODE	NODE	 X 				
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+
+NIC Legend:
+
+  NIC0: mlx5_0
+
+
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /scratch/$USER/scalefront/.venv/bin/python
+rootdir: /scache/scratch/$USER/scalefront
+configfile: pyproject.toml
+plugins: timeout-2.4.0
+timeout: 600.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 12 items
+
+tests/test_gpu.py::test_cuda_forward_backward_bf16 PASSED                [  8%]
+tests/test_gpu.py::test_bf16_capability_reported PASSED                  [ 16%]
+tests/test_gpu.py::test_single_gpu_training[fp32] FAILED                 [ 25%]
+tests/test_gpu.py::test_single_gpu_training[bf16] FAILED                 [ 33%]
+tests/test_gpu.py::test_single_gpu_training[fp16] FAILED                 [ 41%]
+tests/test_gpu.py::test_cuda_prefetch_matches_plain_loading FAILED       [ 50%]
+tests/test_gpu.py::test_gpu_resume_matches_uninterrupted PASSED          [ 58%]
+tests/test_gpu.py::test_nccl_two_gpu_matches_single_gpu[ddp] PASSED      [ 66%]
+tests/test_gpu.py::test_nccl_two_gpu_matches_single_gpu[fsdp] PASSED     [ 75%]
+tests/test_gpu.py::test_nccl_bf16_training_and_crash_recovery[ddp] PASSED [ 83%]
+tests/test_gpu.py::test_nccl_bf16_training_and_crash_recovery[fsdp] PASSED [ 91%]
+tests/test_gpu.py::test_fsdp_reduces_per_gpu_memory PASSED               [100%]
+
+=================================== FAILURES ===================================
+________________________ test_single_gpu_training[fp32] ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-$USER/pytest-0/test_single_gpu_training_fp32_0')
+precision = 'fp32'
+
+    @pytest.mark.parametrize("precision", ["fp32", "bf16", "fp16"])
+    def test_single_gpu_training(tmp_path, precision):
+        _, s = run_single(tiny_cfg(tmp_path, *GPU, f"precision={precision}", "data.num_workers=2",
+                                   "data.pin_memory=true", "data.persistent_workers=true", "timing=breakdown"))
+>       assert s["status"] == "ok" and s["final_train_loss"] < 6.0
+E       AssertionError: assert ('ok' == 'ok'
+E         
+E           ok and 6.129329204559326 < 6.0)
+
+tests/test_gpu.py:46: AssertionError
+----------------------------- Captured stdout call -----------------------------
+[scalefront] single world=1 nodes=1 backend=None device=cpu precision=fp32 params=0.17M global_batch=4x64 tokens
+step      4 | loss 6.2269 | lr 2.85e-03 | gnorm 0.775 | 453 tok/s | 564.8 ms/step
+step      8 | loss 6.1696 | lr 1.85e-03 | gnorm 0.824 | 34,341 tok/s | 7.5 ms/step
+[eval] step 8 val_loss 6.1867 ppl 486.22
+step     12 | loss 6.2228 | lr 5.89e-04 | gnorm 1.039 | 25,542 tok/s | 10.0 ms/step
+step     16 | loss 6.1293 | lr 3.00e-05 | gnorm 1.113 | 35,291 tok/s | 7.3 ms/step
+[eval] step 16 val_loss 6.1489 ppl 468.19
+________________________ test_single_gpu_training[bf16] ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-$USER/pytest-0/test_single_gpu_training_bf16_0')
+precision = 'bf16'
+
+    @pytest.mark.parametrize("precision", ["fp32", "bf16", "fp16"])
+    def test_single_gpu_training(tmp_path, precision):
+        _, s = run_single(tiny_cfg(tmp_path, *GPU, f"precision={precision}", "data.num_workers=2",
+                                   "data.pin_memory=true", "data.persistent_workers=true", "timing=breakdown"))
+>       assert s["status"] == "ok" and s["final_train_loss"] < 6.0
+E       AssertionError: assert ('ok' == 'ok'
+E         
+E           ok and 6.129185676574707 < 6.0)
+
+tests/test_gpu.py:46: AssertionError
+----------------------------- Captured stdout call -----------------------------
+[scalefront] single world=1 nodes=1 backend=None device=cpu precision=bf16 params=0.17M global_batch=4x64 tokens
+step      4 | loss 6.2269 | lr 2.85e-03 | gnorm 0.774 | 9,372 tok/s | 27.3 ms/step
+step      8 | loss 6.1696 | lr 1.85e-03 | gnorm 0.824 | 23,506 tok/s | 10.9 ms/step
+[eval] step 8 val_loss 6.1865 ppl 486.12
+step     12 | loss 6.2229 | lr 5.89e-04 | gnorm 1.040 | 17,897 tok/s | 14.3 ms/step
+step     16 | loss 6.1292 | lr 3.00e-05 | gnorm 1.108 | 23,626 tok/s | 10.8 ms/step
+[eval] step 16 val_loss 6.1486 ppl 468.05
+________________________ test_single_gpu_training[fp16] ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-$USER/pytest-0/test_single_gpu_training_fp16_0')
+precision = 'fp16'
+
+    @pytest.mark.parametrize("precision", ["fp32", "bf16", "fp16"])
+    def test_single_gpu_training(tmp_path, precision):
+        _, s = run_single(tiny_cfg(tmp_path, *GPU, f"precision={precision}", "data.num_workers=2",
+                                   "data.pin_memory=true", "data.persistent_workers=true", "timing=breakdown"))
+>       assert s["status"] == "ok" and s["final_train_loss"] < 6.0
+E       AssertionError: assert ('ok' == 'ok'
+E         
+E           ok and 6.1292901039123535 < 6.0)
+
+tests/test_gpu.py:46: AssertionError
+----------------------------- Captured stdout call -----------------------------
+[scalefront] single world=1 nodes=1 backend=None device=cpu precision=fp16 params=0.17M global_batch=4x64 tokens
+step      4 | loss 6.2269 | lr 2.85e-03 | gnorm 0.775 | 3,238 tok/s | 79.1 ms/step
+step      8 | loss 6.1696 | lr 1.85e-03 | gnorm 0.824 | 3,820 tok/s | 67.0 ms/step
+[eval] step 8 val_loss 6.1867 ppl 486.23
+step     12 | loss 6.2228 | lr 5.89e-04 | gnorm 1.039 | 4,182 tok/s | 61.2 ms/step
+step     16 | loss 6.1293 | lr 3.00e-05 | gnorm 1.113 | 4,341 tok/s | 59.0 ms/step
+[eval] step 16 val_loss 6.1489 ppl 468.20
+___________________ test_cuda_prefetch_matches_plain_loading ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-$USER/pytest-0/test_cuda_prefetch_matches_pla0')
+
+    def test_cuda_prefetch_matches_plain_loading(tmp_path):
+        ov = [*GPU, "data.pin_memory=true", "eval_interval=0"]
+        a, _ = run_single(tiny_cfg(tmp_path, *ov, "run_name=a"))
+>       b, _ = run_single(tiny_cfg(tmp_path, *ov, "run_name=b", "data.cuda_prefetch=true"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gpu.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:37: in run_single
+    t = Trainer(cfg, DistEnv())
+        ^^^^^^^^^^^^^^^^^^^^^^^
+/scratch/$USER/scalefront/src/scalefront/train.py:128: in __init__
+    self.stream = TrainStream(train_ds, cfg, env.rank, env.world_size, self.dev)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/scratch/$USER/scalefront/src/scalefront/data.py:131: in __init__
+    self.stream = torch.cuda.Stream(device) if cfg.data.cuda_prefetch else None
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+/scratch/$USER/scalefront/.venv/lib/python3.11/site-packages/torch/cuda/streams.py:45: in __new__
+    with torch.cuda.device(device):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/scratch/$USER/scalefront/.venv/lib/python3.11/site-packages/torch/cuda/__init__.py:738: in __init__
+    self.idx = _get_device_index(device, optional=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+device = device(type='cpu'), optional = True, allow_cpu = False
+
+    def _get_device_index(
+        device: Any, optional: bool = False, allow_cpu: bool = False
+    ) -> int:
+        r"""Get the device index from :attr:`device`, which can be a torch.device object, a Python integer, or ``None``.
+    
+        If :attr:`device` is a torch.device object, returns the device index if it
+        is a CUDA device. Note that for a CUDA device without a specified index,
+        i.e., ``torch.device('cuda')``, this will return the current default CUDA
+        device if :attr:`optional` is ``True``. If :attr:`allow_cpu` is ``True``,
+        CPU devices will be accepted and ``-1`` will be returned in this case.
+    
+        If :attr:`device` is a Python integer, it is returned as is.
+    
+        If :attr:`device` is ``None``, this will return the current default CUDA
+        device if :attr:`optional` is ``True``.
+        """
+        if isinstance(device, int):
+            return device
+        if isinstance(device, str):
+            device = torch.device(device)
+        if isinstance(device, torch.device):
+            if allow_cpu:
+                if device.type not in ["cuda", "cpu"]:
+                    raise ValueError(f"Expected a cuda or cpu device, but got: {device}")
+            elif device.type != "cuda":
+>               raise ValueError(f"Expected a cuda device, but got: {device}")
+E               ValueError: Expected a cuda device, but got: cpu
+
+/scratch/$USER/scalefront/.venv/lib/python3.11/site-packages/torch/cuda/_utils.py:656: ValueError
+----------------------------- Captured stdout call -----------------------------
+[scalefront] single world=1 nodes=1 backend=None device=cpu precision=fp32 params=0.17M global_batch=4x64 tokens
+step      4 | loss 6.2269 | lr 2.85e-03 | gnorm 0.775 | 33,940 tok/s | 7.5 ms/step
+step      8 | loss 6.1696 | lr 1.85e-03 | gnorm 0.824 | 38,416 tok/s | 6.7 ms/step
+step     12 | loss 6.2228 | lr 5.89e-04 | gnorm 1.039 | 39,046 tok/s | 6.6 ms/step
+step     16 | loss 6.1293 | lr 3.00e-05 | gnorm 1.113 | 38,887 tok/s | 6.6 ms/step
+=============================== warnings summary ===============================
+tests/test_gpu.py::test_gpu_resume_matches_uninterrupted
+tests/test_gpu.py::test_gpu_resume_matches_uninterrupted
+tests/test_gpu.py::test_nccl_two_gpu_matches_single_gpu[ddp]
+tests/test_gpu.py::test_nccl_two_gpu_matches_single_gpu[fsdp]
+  /scratch/$USER/scalefront/.venv/lib/python3.11/site-packages/torch/distributed/checkpoint/utils.py:488: UserWarning: torch.distributed is disabled, unavailable or uninitialized, assuming the intent is to save in a single process.
+    return func(*args, **kwargs)
+
+tests/test_gpu.py::test_gpu_resume_matches_uninterrupted
+tests/test_gpu.py::test_nccl_two_gpu_matches_single_gpu[ddp]
+tests/test_gpu.py::test_nccl_two_gpu_matches_single_gpu[fsdp]
+tests/test_gpu.py::test_nccl_bf16_training_and_crash_recovery[ddp]
+tests/test_gpu.py::test_nccl_bf16_training_and_crash_recovery[fsdp]
+  /scratch/$USER/scalefront/.venv/lib/python3.11/site-packages/torch/distributed/checkpoint/utils.py:488: UserWarning: torch.distributed is disabled, unavailable or uninitialized, assuming the intent is to load in a single process.
+    return func(*args, **kwargs)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /scache/scratch/$USER/scalefront/benchmarks/results/gpu_tests/junit-64908513.xml -
+============= 4 failed, 8 passed, 9 warnings in 546.28s (0:09:06) ==============

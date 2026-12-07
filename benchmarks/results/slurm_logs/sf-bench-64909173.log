@@ -1,0 +1,54 @@
+index, name, memory.used [MiB], utilization.gpu [%]
+0, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+1, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+2, NVIDIA A100-PCIE-40GB, 591 MiB, 35 %
+3, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+[bench] memory/mb8 rep 0
+[bench]   -> ok in 46s
+[bench] memory/mb8 rep 1
+[bench]   -> ok in 25s
+[bench] memory/mb8 rep 2
+[bench]   -> ok in 20s
+[bench] memory/mb8_ac rep 0
+[bench]   -> ok in 29s
+[bench] memory/mb8_ac rep 1
+[bench]   -> ok in 23s
+[bench] memory/mb8_ac rep 2
+[bench]   -> ok in 30s
+[bench] memory/mb16 rep 0
+[bench]   -> ok in 29s
+[bench] memory/mb16 rep 1
+[bench]   -> ok in 37s
+[bench] memory/mb16 rep 2
+[bench]   -> ok in 38s
+[bench] memory/mb16_ac rep 0
+[bench]   -> ok in 38s
+[bench] memory/mb16_ac rep 1
+[bench]   -> ok in 40s
+[bench] memory/mb16_ac rep 2
+[bench]   -> ok in 39s
+[bench] memory/mb32 rep 0
+[bench]   -> oom in 16s
+[bench] memory/mb32 rep 1
+[bench]   -> oom in 9s
+[bench] memory/mb32 rep 2
+[bench]   -> oom in 9s
+[bench] memory/mb32_ac rep 0
+[bench]   -> ok in 60s
+[bench] memory/mb32_ac rep 1
+[bench]   -> ok in 65s
+[bench] memory/mb32_ac rep 2
+[bench]   -> ok in 72s
+[bench] memory/mb8_x4accum rep 0
+[bench]   -> ok in 65s
+[bench] memory/mb8_x4accum rep 1
+[bench]   -> ok in 62s
+[bench] memory/mb8_x4accum rep 2
+[bench]   -> ok in 63s
+                     mb8: ok 3/3  tok/s=49595
+                  mb8_ac: ok 3/3  tok/s=40243
+                    mb16: ok 3/3  tok/s=52628
+                 mb16_ac: ok 3/3  tok/s=42867
+                    mb32: ok 0/3  tok/s=None
+                 mb32_ac: ok 3/3  tok/s=44294
+             mb8_x4accum: ok 3/3  tok/s=50307

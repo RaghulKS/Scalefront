@@ -1,0 +1,47 @@
+index, name, memory.used [MiB], utilization.gpu [%]
+0, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+1, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+2, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+3, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+[bench] comm_volume/ddp4 rep 0
+[bench]   -> ok in 42s
+[bench] comm_volume/ddp4 rep 1
+[bench]   -> ok in 41s
+[bench] comm_volume/ddp4 rep 2
+[bench]   -> ok in 41s
+[bench] comm_volume/ddp4_bf16comm rep 0
+[bench]   -> ok in 38s
+[bench] comm_volume/ddp4_bf16comm rep 1
+[bench]   -> ok in 38s
+[bench] comm_volume/ddp4_bf16comm rep 2
+[bench]   -> ok in 36s
+[bench] comm_volume/ddp4_accum4 rep 0
+[bench]   -> ok in 69s
+[bench] comm_volume/ddp4_accum4 rep 1
+[bench]   -> ok in 71s
+[bench] comm_volume/ddp4_accum4 rep 2
+[bench]   -> ok in 74s
+[bench] comm_volume/ddp4_accum4_sync_every_micro rep 0
+[bench]   -> ok in 95s
+[bench] comm_volume/ddp4_accum4_sync_every_micro rep 1
+[bench]   -> ok in 96s
+[bench] comm_volume/ddp4_accum4_sync_every_micro rep 2
+[bench]   -> ok in 221s
+[bench] comm_volume/fsdp4_accum4 rep 0
+[bench]   -> ok in 76s
+[bench] comm_volume/fsdp4_accum4 rep 1
+[bench]   -> ok in 70s
+[bench] comm_volume/fsdp4_accum4 rep 2
+[bench]   -> ok in 70s
+[bench] comm_volume/fsdp4_accum4_sync_every_micro rep 0
+[bench]   -> ok in 76s
+[bench] comm_volume/fsdp4_accum4_sync_every_micro rep 1
+[bench]   -> ok in 75s
+[bench] comm_volume/fsdp4_accum4_sync_every_micro rep 2
+[bench]   -> ok in 73s
+                    ddp4: ok 3/3  tok/s=117443
+           ddp4_bf16comm: ok 3/3  tok/s=140622
+             ddp4_accum4: ok 3/3  tok/s=171285
+ddp4_accum4_sync_every_micro: ok 3/3  tok/s=119564
+            fsdp4_accum4: ok 3/3  tok/s=178125
+fsdp4_accum4_sync_every_micro: ok 3/3  tok/s=156608

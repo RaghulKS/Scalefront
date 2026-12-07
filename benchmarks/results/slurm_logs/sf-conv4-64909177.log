@@ -1,0 +1,14 @@
+index, name, memory.used [MiB], utilization.gpu [%]
+0, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+1, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+2, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+3, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+[bench] convergence/bf16_ddp_4gpu rep 0
+[bench]   -> ok in 195s
+[bench] convergence/bf16_fsdp_4gpu rep 0
+[bench]   -> ok in 188s
+               fp32_1gpu: ok 1/1  tok/s=39108
+               bf16_1gpu: ok 1/1  tok/s=164133
+            bf16_ac_1gpu: ok 1/1  tok/s=141613
+           bf16_ddp_4gpu: ok 1/1  tok/s=410703
+          bf16_fsdp_4gpu: ok 1/1  tok/s=473229

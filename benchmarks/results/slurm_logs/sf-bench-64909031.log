@@ -1,0 +1,26 @@
+index, name, memory.used [MiB], utilization.gpu [%]
+0, NVIDIA A100-PCIE-40GB, 26304 MiB, 100 %
+1, NVIDIA A100-PCIE-40GB, 17906 MiB, 100 %
+2, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+3, NVIDIA A100-PCIE-40GB, 35445 MiB, 100 %
+[bench] precision/fp32 rep 0
+[bench]   -> ok in 122s
+[bench] precision/fp32 rep 1
+[bench]   -> ok in 82s
+[bench] precision/fp32 rep 2
+[bench]   -> ok in 82s
+[bench] precision/bf16 rep 0
+[bench]   -> ok in 38s
+[bench] precision/bf16 rep 1
+[bench]   -> ok in 26s
+[bench] precision/bf16 rep 2
+[bench]   -> ok in 22s
+[bench] precision/fp16 rep 0
+[bench]   -> ok in 26s
+[bench] precision/fp16 rep 1
+[bench]   -> ok in 21s
+[bench] precision/fp16 rep 2
+[bench]   -> ok in 23s
+                    fp32: ok 3/3  tok/s=8746
+                    bf16: ok 3/3  tok/s=49305
+                    fp16: ok 3/3  tok/s=48304

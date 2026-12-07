@@ -5,8 +5,8 @@ precision, Distributed Checkpoint (DCP) save/resume with crash-consistency check
 launch, and a benchmark harness that turns raw run logs into plots and a static report.
 
 Everything here was run on real hardware: CPU (Windows, WSL, GitHub Actions) and up to 2 nodes × 4
-NVIDIA A100-PCIE-40GB on the Rutgers Amarel cluster. Every number below links to the raw JSON it came
-from. Where something was not measured, it says so.
+NVIDIA A100-PCIE-40GB on the Rutgers Amarel cluster. Every number below comes from raw files in
+[benchmarks/results/](benchmarks/results/), linked per result. Where something was not measured, it says so.
 
 **What this project answers:** where the time and memory go when a decoder-only Transformer is
 trained on 1 → 8 GPUs, which engineering levers actually move throughput, memory or recovery cost, and
@@ -62,7 +62,7 @@ More: [architecture](docs/architecture.md) · [distributed training](docs/distri
 | Single process, CPU | CPU-validated | `tests/test_train.py`, CI |
 | Single GPU (FP32 / BF16 / FP16) | Hardware-validated (A100) | [precision](benchmarks/results/precision/suite_summary.json), [GPU tests](benchmarks/results/gpu_tests/) |
 | Multi-process CPU DDP / FSDP2 (gloo, 2 and 4 ranks) | CPU-validated | `tests/test_distributed.py`, CI |
-| Multi-GPU DDP / FSDP2 (NCCL, one node, up to 2.78B params) | Hardware-validated (A100) | `test_gpu.py` 2-GPU equivalence, [ddp_vs_fsdp](benchmarks/results/ddp_vs_fsdp/suite_summary.json) |
+| Multi-GPU DDP / FSDP2 (NCCL, one node; DDP up to 1.42B, FSDP2 up to 2.78B params) | Hardware-validated (A100) | `test_gpu.py` 2-GPU equivalence, [ddp_vs_fsdp](benchmarks/results/ddp_vs_fsdp/suite_summary.json) |
 | Multi-node DDP / FSDP2 (2 × 4 A100, SLURM) | Hardware-validated | [scaling suites](benchmarks/results/scaling_weak_fsdp/suite_summary.json), [2-node comm](benchmarks/results/comm/a100_2node_8gpu.json) |
 | Crash → resume, torchrun auto-restart, FSDP→DDP reshard | CPU-validated; GPU crash/resume hardware-validated | `test_distributed.py`, `test_gpu.py`, [recovery](benchmarks/results/recovery/) |
 
@@ -125,12 +125,14 @@ torchrun --standalone --nproc_per_node=2 -m scalefront resume -c configs/trainin
 
 A checkpoint is published only after every rank's shards are written, hashed into a manifest and the
 directory is atomically renamed. `resume --checkpoint auto` validates hashes and skips a corrupted
-newest checkpoint. Resumed runs match uninterrupted ones bitwise on CPU and within 1e-5 on GPU. Details
+newest checkpoint. Resumed runs match uninterrupted ones bitwise in the single-process CPU test, within 1e-6 in the
+multi-process CPU tests, within 1e-5 in the single-GPU test, and within run-to-run noise at 305M on 4 GPUs. Details
 and failure-injection matrix: [docs/checkpoint-recovery.md](docs/checkpoint-recovery.md).
 
 ## Results
 
-Hardware: NVIDIA A100-PCIE-40GB (4 per node, PCIe only, no NVLink), HDR InfiniBand between nodes.
+Hardware: NVIDIA A100-PCIE-40GB (4 per node, PCIe only, no NVLink), InfiniBand between nodes (SLURM
+node feature `hdr`).
 PyTorch 2.15.0, NCCL 2.30.7. Medians of 3 repeats. Analysis and caveats:
 [docs/engineering-report.md](docs/engineering-report.md). Every table and plot is generated from
 [benchmarks/results/](benchmarks/results/) by `scalefront report`
@@ -166,20 +168,21 @@ all-reduce hook gave +20%. Amortizing them with accumulation and `no_sync` gave 
 | `torch.compile` per block | +39% tokens/s, −13% memory |
 | activation checkpointing | −43% memory, −19% tokens/s; makes micro-batch 32 fit (OOM without) |
 | gradient accumulation vs AC for the same global batch | accumulation faster (50.3k vs 44.3k) and lighter |
-| DataLoader workers / pinned memory / CUDA prefetch | no effect (±0.3%): data wait < 1% of a step |
-| BF16 on a 1-layer toy model | *slower* than FP32 (launch-bound) |
+| DataLoader workers / pinned memory / CUDA prefetch | no effect (7 variants within 0.3%): data wait ≈ 1% of a step even with 0 workers |
+| BF16 on a 2-layer, 172k-parameter toy model | *slower* than FP32 (launch-bound) |
 
 **Convergence (TinyStories, 77M model, 65.5M tokens):** FP32, BF16, BF16 + activation checkpointing,
 4-GPU DDP (with and without BF16 gradient comm) and 4-GPU FSDP2 reach val loss 2.0 at the same step and
-end within 0.0053 of each other (1.4606–1.4659). Wall-clock to the target: 336 s (1 GPU, FP32) vs 28 s
+end within 0.0054 of each other (1.4606–1.4659). Wall-clock to the target: 336 s (1 GPU, FP32) vs 28 s
 (4 GPUs, BF16).
 
 ![convergence](benchmarks/reports/convergence_val_vs_time.png)
 
 **Checkpoint and recovery (305M model, 4 GPUs):** a 3.67 GB DCP checkpoint saves in ~1.9 s. After a hard
-rank kill, the job resumes from the last valid checkpoint, and the recovered weights differ from an
-uninterrupted run by no more than two uninterrupted runs differ from each other (GPU kernels are not
-bitwise deterministic). On CPU, recovery is bitwise exact. `torchrun --max-restarts` recovery costs
+rank kill, the job resumes from the last valid checkpoint. The recovered weights differ from an
+uninterrupted run by about as much as two uninterrupted runs differ from each other (max 1.0e-2 vs
+1.0e-2; GPU kernels are not bitwise deterministic). On CPU the same experiment is bitwise exact
+([recovery_cpu](benchmarks/results/recovery_cpu/ddp_tiny_2rank_cpu.json)). `torchrun --max-restarts` recovery costs
 ~31–34 s, mostly worker relaunch.
 
 ## Benchmark methodology
@@ -214,8 +217,8 @@ gitleaks.
 ## Reproducibility
 
 - Dependency ranges in `pyproject.toml`; runs record the exact torch/CUDA/NCCL versions used.
-- Each run records the git commit, torch/CUDA/NCCL versions, device names, world size and full resolved
-  config in `summary.json`.
+- Each run records the git commit, torch/CUDA/NCCL versions, device names and world size in `summary.json`, and the full resolved
+  config in `config.json` (6 early single-GPU runs predate commit recording).
 - Seeds are fixed. Data order is a function of (seed, epoch) only, independent of world size.
 - `scalefront report` rebuilds every plot and table from `benchmarks/results/`.
 

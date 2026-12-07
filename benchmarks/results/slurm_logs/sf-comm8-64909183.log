@@ -1,0 +1,19 @@
+[sbatch] job=64909183 nodes=gpuk[002,006] (2) gpus/node=4 master=gpuk002:29183
+    all_reduce       1.0 MiB      0.468 ms  algbw    2.24 GB/s  busbw    3.92 GB/s
+    all_reduce       4.0 MiB      0.849 ms  algbw    4.94 GB/s  busbw    8.65 GB/s
+    all_reduce      16.0 MiB      2.824 ms  algbw    5.94 GB/s  busbw   10.40 GB/s
+    all_reduce      64.0 MiB     10.032 ms  algbw    6.69 GB/s  busbw   11.71 GB/s
+    all_reduce     256.0 MiB     38.225 ms  algbw    7.02 GB/s  busbw   12.29 GB/s
+    all_reduce    1024.0 MiB    152.727 ms  algbw    7.03 GB/s  busbw   12.30 GB/s
+    all_gather       1.0 MiB      0.128 ms  algbw    8.16 GB/s  busbw    7.14 GB/s
+    all_gather       4.0 MiB      0.334 ms  algbw   12.56 GB/s  busbw   10.99 GB/s
+    all_gather      16.0 MiB      1.221 ms  algbw   13.74 GB/s  busbw   12.02 GB/s
+    all_gather      64.0 MiB      4.809 ms  algbw   13.95 GB/s  busbw   12.21 GB/s
+    all_gather     256.0 MiB     19.140 ms  algbw   14.02 GB/s  busbw   12.27 GB/s
+    all_gather    1024.0 MiB     76.413 ms  algbw   14.05 GB/s  busbw   12.30 GB/s
+reduce_scatter       1.0 MiB      0.129 ms  algbw    8.13 GB/s  busbw    7.11 GB/s
+reduce_scatter       4.0 MiB      0.345 ms  algbw   12.15 GB/s  busbw   10.63 GB/s
+reduce_scatter      16.0 MiB      1.247 ms  algbw   13.45 GB/s  busbw   11.77 GB/s
+reduce_scatter      64.0 MiB      4.875 ms  algbw   13.77 GB/s  busbw   12.05 GB/s
+reduce_scatter     256.0 MiB     19.203 ms  algbw   13.98 GB/s  busbw   12.23 GB/s
+reduce_scatter    1024.0 MiB     76.507 ms  algbw   14.03 GB/s  busbw   12.28 GB/s

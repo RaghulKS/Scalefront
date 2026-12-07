@@ -1,0 +1,6 @@
+NodeName=gpuk002 Arch=x86_64 CoresPerSocket=16 
+   AvailableFeatures=piscataway,hdr,ampere
+   Gres=gpu:4(S:0-1)
+NodeName=gpuk006 Arch=x86_64 CoresPerSocket=16 
+   AvailableFeatures=piscataway,hdr,ampere,oarc
+   Gres=gpu:4(S:0-1)

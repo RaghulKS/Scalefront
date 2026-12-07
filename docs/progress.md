@@ -17,7 +17,7 @@ Status vocabulary: **HW** = hardware-validated (real GPU run, evidence linked), 
 | Decoder-only Transformer (RoPE, SDPA, SwiGLU, RMSNorm) | HW | test_model.py; all GPU suites |
 | Single-GPU training, FP32 / BF16 / FP16 (+GradScaler) | HW | [precision](../benchmarks/results/precision/), [gpu_tests](../benchmarks/results/gpu_tests/) (job 64909030, 12/12) |
 | DDP over NCCL, 2 and 4 GPUs (one node) | HW | test_gpu.py 2-GPU equivalence; [scaling_weak](../benchmarks/results/scaling_weak/), [scaling_strong](../benchmarks/results/scaling_strong/) |
-| FSDP2 over NCCL, 2 and 4 GPUs, up to 2.78B params | HW | [scaling_weak_fsdp](../benchmarks/results/scaling_weak_fsdp/), [ddp_vs_fsdp](../benchmarks/results/ddp_vs_fsdp/) |
+| FSDP2 over NCCL, 2-8 GPUs; up to 2.78B params on 4 GPUs | HW | [scaling_weak_fsdp](../benchmarks/results/scaling_weak_fsdp/), [ddp_vs_fsdp](../benchmarks/results/ddp_vs_fsdp/) |
 | Multi-node (2 × 4 GPUs) DDP / FSDP2 via SLURM | HW | [scaling_weak](../benchmarks/results/scaling_weak/), [scaling_weak_fsdp](../benchmarks/results/scaling_weak_fsdp/), [scaling_strong](../benchmarks/results/scaling_strong/), [comm (2 nodes)](../benchmarks/results/comm/a100_2node_8gpu.json) |
 | Gloo multi-process DDP / FSDP2 (2 and 4 ranks) | CPU | test_distributed.py (CI) |
 | DDP/FSDP vs single-process numerical equivalence | CPU + HW (2 GPUs) | test_distributed.py, test_gpu.py |
@@ -82,4 +82,4 @@ training code.
 See docs/implementation-plan.md.
 
 ## Commit SHA rewrite (2026-12-06)
-History was rewritten once (author identity normalized, trailers removed; timestamps preserved), which changed every SHA. Runs that recorded the pre-rewrite source commit `0d4f3188324c83ebf9e6acf96a9c6d64d0141f9b` correspond to `f2a6bcdc22d4ba426e08d00fd65709e39b2483ec` (same tree). Earlier runs (precision, scaling_weak, gpu_tests) predate SHA recording and ran from the tree of `fix(tests): single-process GPU tests silently ran on CPU` plus later tracked edits synced mid-suite.
+History was rewritten once (author identity normalized, trailers removed; timestamps preserved), which changed every SHA. Runs that recorded the pre-rewrite source commit `0d4f3188324c83ebf9e6acf96a9c6d64d0141f9b` correspond to `f2a6bcdc22d4ba426e08d00fd65709e39b2483ec` (same tree). Earlier runs (precision: 5 runs, baseline_cpu: 1 run, gpu_tests) predate SHA recording and ran from the tree of `fix(tests): single-process GPU tests silently ran on CPU` plus later tracked edits synced mid-suite.

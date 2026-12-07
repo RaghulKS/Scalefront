@@ -1,0 +1,28 @@
+index, name, memory.used [MiB], utilization.gpu [%]
+0, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+1, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+2, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+3, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+[bench] scaling_strong/ddp_1gpu rep 0
+[bench]   -> ok in 59s
+[bench] scaling_strong/ddp_1gpu rep 1
+[bench]   -> ok in 58s
+[bench] scaling_strong/ddp_1gpu rep 2
+[bench]   -> ok in 66s
+[bench] scaling_strong/ddp_2gpu rep 0
+[bench]   -> ok in 55s
+[bench] scaling_strong/ddp_2gpu rep 1
+[bench]   -> ok in 46s
+[bench] scaling_strong/ddp_2gpu rep 2
+[bench]   -> ok in 45s
+[bench] scaling_strong/ddp_4gpu rep 0
+[bench]   -> ok in 41s
+[bench] scaling_strong/ddp_4gpu rep 1
+[bench]   -> ok in 41s
+[bench] scaling_strong/ddp_4gpu rep 2
+[bench]   -> ok in 39s
+[bench] skip ddp_8gpu_2node: multi-node variant, submit via scripts/slurm (see docs)
+                ddp_1gpu: ok 3/3  tok/s=49691 eff=1.00
+                ddp_2gpu: ok 3/3  tok/s=79705 eff=0.80
+                ddp_4gpu: ok 3/3  tok/s=117298 eff=0.59
+          ddp_8gpu_2node: ok 0/0  tok/s=None

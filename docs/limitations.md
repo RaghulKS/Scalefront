@@ -12,7 +12,12 @@ Stated plainly so that no result is read as more than it is.
   systems, so communication overheads here are pessimistic relative to DGX-class hardware.
 - Amarel GPU nodes are shared. All multi-GPU benchmark jobs requested whole nodes (`--exclusive`). The
   single-GPU suites (precision, memory, data pipeline, CPU baseline, 1-GPU convergence) shared their
-  node with other tenants (`nvidia-smi` at job start is in each log). The DDP diagnostic job held all 4
+  node with other tenants. Each benchmark job logs `nvidia-smi` at start
+  ([slurm_logs](../benchmarks/results/slurm_logs/)). At the start of the precision (64909031) and data
+  pipeline (64909174) jobs, the allocated GPU showed 22–26 GB in use at 100% utilization. This was
+  transient: the FP32 precision run then allocated 21 GB of the 40 GB card without OOM, and BF16
+  precision throughput (49,305 tok/s) matches the exclusive-node baseline in the optimizations suite
+  (49,209) within 0.2%. The DDP diagnostic job held all 4
   GPUs but not the whole node.
 
 ## Functionality not implemented

@@ -1,0 +1,94 @@
+        hostname: gpuk003.amarel.rutgers.edu
+          python: 3.11.18
+        platform: Linux-5.14.0-570.134.1.el9_6.x86_64-x86_64-with-glibc2.34
+           torch: 2.15.0+cu132
+    cuda_runtime: 13.2
+         git_sha: None
+       git_dirty: False
+    slurm_job_id: 64909030
+  slurm_nodelist: gpuk003
+       cpu_count: 32
+            gpus: ['NVIDIA A100-PCIE-40GB', 'NVIDIA A100-PCIE-40GB']
+            nccl: 2.30.7
+          driver: 580.126.09
+  cuda_available: True
+       gpu_count: 2
+  bf16_supported: True
+  nccl_available: True
+  gloo_available: True
+ fsdp2_available: True
+           slurm: {'SLURM_GPUS_ON_NODE': '2', 'SLURM_JOB_PARTITION': 'gpu', 'SLURM_CPUS_PER_TASK': '8', 'SLURM_NTASKS': '1', 'SLURM_NNODES': '1', 'SLURM_JOB_ID': '64909030', 'SLURM_JOB_NODELIST': 'gpuk003'}
+    torchrun_env: {}
+      nvidia_smi: True
+          sbatch: True
+         devices: [{'index': 0, 'name': 'NVIDIA A100-PCIE-40GB', 'capability': '8.0', 'memory_gib': 39.5}, {'index': 1, 'name': 'NVIDIA A100-PCIE-40GB', 'capability': '8.0', 'memory_gib': 39.5}]
+         p2p_0_1: True
+        topology:
+	[4mGPU0	GPU1	GPU2	GPU3	NIC0	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	NODE	SYS	SYS	SYS	8-11	0		N/A
+GPU1	NODE	 X 	SYS	SYS	SYS	8-11	0		N/A
+GPU2	SYS	SYS	 X 	NODE	NODE	16-19	1		N/A
+GPU3	SYS	SYS	NODE	 X 	NODE	16-19	1		N/A
+NIC0	SYS	SYS	NODE	NODE	 X 				
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+
+NIC Legend:
+
+  NIC0: mlx5_0
+
+
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /scratch/$USER/scalefront/.venv/bin/python
+rootdir: /scache/scratch/$USER/scalefront
+configfile: pyproject.toml
+plugins: timeout-2.4.0
+timeout: 600.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 12 items
+
+tests/test_gpu.py::test_cuda_forward_backward_bf16 PASSED                [  8%]
+tests/test_gpu.py::test_bf16_capability_reported PASSED                  [ 16%]
+tests/test_gpu.py::test_single_gpu_training[fp32] PASSED                 [ 25%]
+tests/test_gpu.py::test_single_gpu_training[bf16] PASSED                 [ 33%]
+tests/test_gpu.py::test_single_gpu_training[fp16] PASSED                 [ 41%]
+tests/test_gpu.py::test_cuda_prefetch_matches_plain_loading PASSED       [ 50%]
+tests/test_gpu.py::test_gpu_resume_matches_uninterrupted PASSED          [ 58%]
+tests/test_gpu.py::test_nccl_two_gpu_matches_single_gpu[ddp] PASSED      [ 66%]
+tests/test_gpu.py::test_nccl_two_gpu_matches_single_gpu[fsdp] PASSED     [ 75%]
+tests/test_gpu.py::test_nccl_bf16_training_and_crash_recovery[ddp] PASSED [ 83%]
+tests/test_gpu.py::test_nccl_bf16_training_and_crash_recovery[fsdp] PASSED [ 91%]
+tests/test_gpu.py::test_fsdp_reduces_per_gpu_memory PASSED               [100%]
+
+=============================== warnings summary ===============================
+tests/test_gpu.py::test_gpu_resume_matches_uninterrupted
+  /scratch/$USER/scalefront/.venv/lib/python3.11/site-packages/torch/autograd/graph.py:1113: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:949.)
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+
+tests/test_gpu.py::test_gpu_resume_matches_uninterrupted
+tests/test_gpu.py::test_gpu_resume_matches_uninterrupted
+tests/test_gpu.py::test_nccl_two_gpu_matches_single_gpu[ddp]
+tests/test_gpu.py::test_nccl_two_gpu_matches_single_gpu[fsdp]
+  /scratch/$USER/scalefront/.venv/lib/python3.11/site-packages/torch/distributed/checkpoint/utils.py:488: UserWarning: torch.distributed is disabled, unavailable or uninitialized, assuming the intent is to save in a single process.
+    return func(*args, **kwargs)
+
+tests/test_gpu.py::test_gpu_resume_matches_uninterrupted
+tests/test_gpu.py::test_nccl_two_gpu_matches_single_gpu[ddp]
+tests/test_gpu.py::test_nccl_two_gpu_matches_single_gpu[fsdp]
+tests/test_gpu.py::test_nccl_bf16_training_and_crash_recovery[ddp]
+tests/test_gpu.py::test_nccl_bf16_training_and_crash_recovery[fsdp]
+  /scratch/$USER/scalefront/.venv/lib/python3.11/site-packages/torch/distributed/checkpoint/utils.py:488: UserWarning: torch.distributed is disabled, unavailable or uninitialized, assuming the intent is to load in a single process.
+    return func(*args, **kwargs)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /scache/scratch/$USER/scalefront/benchmarks/results/gpu_tests/junit-64909030.xml -
+================= 12 passed, 10 warnings in 216.76s (0:03:36) ==================

@@ -1,0 +1,23 @@
+{
+ "comm_kernel_ms": 556.0891259765625,
+ "compute_kernel_ms": 686.8759716796875,
+ "overlap_ms": 0.0,
+ "exposed_comm_ms": 556.0891259765625,
+ "overlap_fraction": 0.0,
+ "n_comm_kernels": 137,
+ "n_compute_kernels": 9576,
+ "per_collective": {
+  "AllGatherV_RING_LL": {
+   "kernel_ms": 0.0145595703125,
+   "overlap_fraction": 0.0
+  },
+  "AllReduce_Sum_f32_RING_LL": {
+   "kernel_ms": 554.629087890625,
+   "overlap_fraction": 0.0
+  },
+  "Broadcast_RING_LL": {
+   "kernel_ms": 1.445478515625,
+   "overlap_fraction": 0.0
+  }
+ }
+}

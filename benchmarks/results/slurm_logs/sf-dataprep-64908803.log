@@ -1,0 +1,13 @@
+{
+ "dataset": "tinystories",
+ "tokenizer": "tiktoken gpt2",
+ "eot_token": 50256,
+ "dtype": "uint16",
+ "train_tokens": 200000000,
+ "val_tokens": 5469024,
+ "license": "CDLA-Sharing-1.0",
+ "source": {
+  "train_url": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-train.txt",
+  "val_url": "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-valid.txt"
+ }
+}

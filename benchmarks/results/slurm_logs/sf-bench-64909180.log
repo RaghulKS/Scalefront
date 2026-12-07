@@ -1,0 +1,54 @@
+index, name, memory.used [MiB], utilization.gpu [%]
+0, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+1, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+2, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+3, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+[bench] ddp_vs_fsdp/ddp_medium rep 0
+[bench]   -> ok in 41s
+[bench] ddp_vs_fsdp/ddp_medium rep 1
+[bench]   -> ok in 41s
+[bench] ddp_vs_fsdp/ddp_medium rep 2
+[bench]   -> ok in 37s
+[bench] ddp_vs_fsdp/fsdp_medium rep 0
+[bench]   -> ok in 36s
+[bench] ddp_vs_fsdp/fsdp_medium rep 1
+[bench]   -> ok in 36s
+[bench] ddp_vs_fsdp/fsdp_medium rep 2
+[bench]   -> ok in 34s
+[bench] ddp_vs_fsdp/fsdp_medium_noreshard rep 0
+[bench]   -> ok in 34s
+[bench] ddp_vs_fsdp/fsdp_medium_noreshard rep 1
+[bench]   -> ok in 32s
+[bench] ddp_vs_fsdp/fsdp_medium_noreshard rep 2
+[bench]   -> ok in 33s
+[bench] ddp_vs_fsdp/ddp_large rep 0
+[bench]   -> ok in 91s
+[bench] ddp_vs_fsdp/ddp_large rep 1
+[bench]   -> ok in 100s
+[bench] ddp_vs_fsdp/ddp_large rep 2
+[bench]   -> ok in 100s
+[bench] ddp_vs_fsdp/fsdp_large rep 0
+[bench]   -> ok in 85s
+[bench] ddp_vs_fsdp/fsdp_large rep 1
+[bench]   -> ok in 82s
+[bench] ddp_vs_fsdp/fsdp_large rep 2
+[bench]   -> ok in 85s
+[bench] ddp_vs_fsdp/ddp_xl rep 0
+[bench]   -> oom in 53s
+[bench] ddp_vs_fsdp/ddp_xl rep 1
+[bench]   -> oom in 47s
+[bench] ddp_vs_fsdp/ddp_xl rep 2
+[bench]   -> oom in 47s
+[bench] ddp_vs_fsdp/fsdp_xl rep 0
+[bench]   -> ok in 125s
+[bench] ddp_vs_fsdp/fsdp_xl rep 1
+[bench]   -> ok in 135s
+[bench] ddp_vs_fsdp/fsdp_xl rep 2
+[bench]   -> ok in 135s
+              ddp_medium: ok 3/3  tok/s=72165
+             fsdp_medium: ok 3/3  tok/s=97677
+   fsdp_medium_noreshard: ok 3/3  tok/s=106890
+               ddp_large: ok 3/3  tok/s=17178
+              fsdp_large: ok 3/3  tok/s=24094
+                  ddp_xl: ok 0/3  tok/s=None
+                 fsdp_xl: ok 3/3  tok/s=12567

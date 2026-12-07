@@ -1,0 +1,68 @@
+index, name, memory.used [MiB], utilization.gpu [%]
+0, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+1, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+2, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+3, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+[bench] optimizations/baseline rep 0
+[bench]   -> ok in 28s
+[bench] optimizations/baseline rep 1
+[bench]   -> ok in 22s
+[bench] optimizations/baseline rep 2
+[bench]   -> ok in 23s
+[bench] optimizations/compile rep 0
+[bench]   -> ok in 87s
+[bench] optimizations/compile rep 1
+[bench]   -> ok in 38s
+[bench] optimizations/compile rep 2
+[bench]   -> ok in 26s
+[bench] optimizations/adamw_foreach rep 0
+[bench]   -> ok in 24s
+[bench] optimizations/adamw_foreach rep 1
+[bench]   -> ok in 21s
+[bench] optimizations/adamw_foreach rep 2
+[bench]   -> ok in 27s
+[bench] optimizations/adamw_forloop rep 0
+[bench]   -> ok in 22s
+[bench] optimizations/adamw_forloop rep 1
+[bench]   -> ok in 26s
+[bench] optimizations/adamw_forloop rep 2
+[bench]   -> ok in 23s
+[bench] optimizations/ddp4_bucket25 rep 0
+[bench]   -> ok in 40s
+[bench] optimizations/ddp4_bucket25 rep 1
+[bench]   -> ok in 40s
+[bench] optimizations/ddp4_bucket25 rep 2
+[bench]   -> ok in 39s
+[bench] optimizations/ddp4_bucket100 rep 0
+[bench]   -> ok in 40s
+[bench] optimizations/ddp4_bucket100 rep 1
+[bench]   -> ok in 42s
+[bench] optimizations/ddp4_bucket100 rep 2
+[bench]   -> ok in 42s
+[bench] optimizations/ddp4_bucket5 rep 0
+[bench]   -> ok in 41s
+[bench] optimizations/ddp4_bucket5 rep 1
+[bench]   -> ok in 41s
+[bench] optimizations/ddp4_bucket5 rep 2
+[bench]   -> ok in 40s
+[bench] optimizations/fsdp4_prefetch_implicit rep 0
+[bench]   -> ok in 37s
+[bench] optimizations/fsdp4_prefetch_implicit rep 1
+[bench]   -> ok in 37s
+[bench] optimizations/fsdp4_prefetch_implicit rep 2
+[bench]   -> ok in 39s
+[bench] optimizations/fsdp4_prefetch_explicit2 rep 0
+[bench]   -> ok in 38s
+[bench] optimizations/fsdp4_prefetch_explicit2 rep 1
+[bench]   -> ok in 36s
+[bench] optimizations/fsdp4_prefetch_explicit2 rep 2
+[bench]   -> ok in 36s
+                baseline: ok 3/3  tok/s=49209
+                 compile: ok 3/3  tok/s=68506
+           adamw_foreach: ok 3/3  tok/s=45991
+           adamw_forloop: ok 3/3  tok/s=46260
+           ddp4_bucket25: ok 3/3  tok/s=117444
+          ddp4_bucket100: ok 3/3  tok/s=118015
+            ddp4_bucket5: ok 3/3  tok/s=116840
+ fsdp4_prefetch_implicit: ok 3/3  tok/s=157588
+fsdp4_prefetch_explicit2: ok 3/3  tok/s=158104

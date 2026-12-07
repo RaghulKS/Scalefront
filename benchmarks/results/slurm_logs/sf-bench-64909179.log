@@ -1,0 +1,28 @@
+index, name, memory.used [MiB], utilization.gpu [%]
+0, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+1, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+2, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+3, NVIDIA A100-PCIE-40GB, 0 MiB, 0 %
+[bench] scaling_weak_fsdp/fsdp_1gpu rep 0
+[bench]   -> ok in 26s
+[bench] scaling_weak_fsdp/fsdp_1gpu rep 1
+[bench]   -> ok in 27s
+[bench] scaling_weak_fsdp/fsdp_1gpu rep 2
+[bench]   -> ok in 27s
+[bench] scaling_weak_fsdp/fsdp_2gpu rep 0
+[bench]   -> ok in 30s
+[bench] scaling_weak_fsdp/fsdp_2gpu rep 1
+[bench]   -> ok in 34s
+[bench] scaling_weak_fsdp/fsdp_2gpu rep 2
+[bench]   -> ok in 39s
+[bench] scaling_weak_fsdp/fsdp_4gpu rep 0
+[bench]   -> ok in 37s
+[bench] scaling_weak_fsdp/fsdp_4gpu rep 1
+[bench]   -> ok in 38s
+[bench] scaling_weak_fsdp/fsdp_4gpu rep 2
+[bench]   -> ok in 36s
+[bench] skip fsdp_8gpu_2node: multi-node variant, submit via scripts/slurm (see docs)
+               fsdp_1gpu: ok 3/3  tok/s=48389 eff=1.00
+               fsdp_2gpu: ok 3/3  tok/s=78783 eff=0.81
+               fsdp_4gpu: ok 3/3  tok/s=157251 eff=0.81
+         fsdp_8gpu_2node: ok 0/0  tok/s=None
